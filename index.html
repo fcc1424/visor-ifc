@@ -114,6 +114,23 @@ header .hbtn:hover{background:rgba(255,255,255,.28)}
 .search{margin:8px 12px;display:flex}
 .search input{flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .chk{accent-color:var(--green)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px;display:flex;align-items:center;gap:8px}
+.modal .mb{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.modal label.f{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.modal label.f span{font-weight:400;color:var(--muted);font-size:12px}
+.modal input[type=text],.modal input[type=password]{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px}
+.modal .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal .note{background:#f6f8fa;border-radius:8px;padding:10px 12px;color:var(--muted);line-height:1.45;font-size:12px}
+.modal .warn{background:#fff7e6;color:#7a5200}
+.modal .err{background:#fdecec;color:#9b1c1c;border-radius:8px;padding:10px 12px;display:none}
+.modal .prog{height:6px;background:#eef0f3;border-radius:3px;overflow:hidden;display:none}
+.modal .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.modal .mlist{border:1px solid var(--line);border-radius:8px}
+.modal .mlist .row:last-child{border-bottom:0}
+.tb.cloud.saved{color:#3f6d0f}
 @media (max-width: 900px){
   :root{--left:240px;--right:250px}
 }
@@ -161,6 +178,7 @@ header .hbtn:hover{background:rgba(255,255,255,.28)}
   <div class="sep"></div>
   <button class="tb" id="btnShot" title="Descargar captura PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Captura</button>
   <button class="tb" id="btnProps" title="Mostrar/ocultar panel de propiedades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>Propiedades</button>
+  <button class="tb cloud" id="btnSave" title="Guardar en la nube los modelos abiertos desde tu equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 0 9.5H7z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg>Guardar</button>
 </div>
 
 <div class="popover" id="popSection">
@@ -219,6 +237,13 @@ header .hbtn:hover{background:rgba(255,255,255,.28)}
       <div class="body props" id="props"><div class="empty">Selecciona un elemento del modelo para ver sus atributos, conjuntos de propiedades, cantidades y materiales.</div></div>
     </div>
   </aside>
+</div>
+<div class="modal-bg" id="saveModal">
+  <div class="modal" role="dialog" aria-labelledby="saveTitle">
+    <h3 id="saveTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#76b82a" stroke-width="2"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 0 9.5H7z"/></svg>Guardar en la nube</h3>
+    <div class="mb" id="saveBody"></div>
+    <div class="mf"><button class="btn" id="saveCancel">Cancelar</button><button class="btn g" id="saveGo">Guardar</button></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -333,7 +358,7 @@ async function loadIfcBuffer(buf, name, url = null){
     showOverlay(true, `Generando geometría de ${name}…`); await nextFrame();
     const uid = uidSeq++;
     const group = new THREE.Group(); group.name = name;
-    const m = { uid, modelID, name, url, group, elements: new Map(), storeys: [], tree: null, visible: true, schema: ifcApi.GetModelSchema(modelID) };
+    const m = { uid, modelID, name, url, bytes: url ? null : buf, group, elements: new Map(), storeys: [], tree: null, visible: true, schema: ifcApi.GetModelSchema(modelID) };
 
     const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), mat4 = new THREE.Matrix4(), nmat = new THREE.Matrix3();
     ifcApi.StreamAllMeshes(modelID, (flat) => {
@@ -400,7 +425,7 @@ async function loadIfcBuffer(buf, name, url = null){
     scene.add(group); models.push(m);
     refreshVisibility(); updateGrid(); fitAll(false);
     $('#welcome').style.display = 'none';
-    updateTitle(); renderLeft(); renderComments3D();
+    updateTitle(); renderLeft(); renderComments3D(); updateSaveBtn();
     toast(`${name}: ${m.elements.size.toLocaleString('es-CL')} elementos cargados`);
   } catch (e){
     console.error(e); toast('No se pudo leer el archivo IFC: ' + (e.message || e), 5000);
@@ -431,7 +456,7 @@ function removeModel(m){
   models.splice(models.indexOf(m), 1);
   for (const k of [...hidden]) if (k.startsWith(m.uid + ':')) hidden.delete(k);
   if (!models.length){ baseCoord = null; $('#welcome').style.display = ''; }
-  updateTitle(); renderLeft(); renderComments3D(); updateGrid();
+  updateTitle(); renderLeft(); renderComments3D(); updateGrid(); updateSaveBtn();
 }
 
 function updateTitle(){
@@ -620,14 +645,14 @@ function renderLeft(){
     let h = `<h2>Archivos BIM <span class="badge">${models.length}</span><span class="sp"></span></h2><div class="body">`;
     if (!models.length) h += '<div class="empty">Aún no hay modelos cargados. Usa <b>Cargar IFC</b> o arrastra archivos al visor. Puedes cargar varios modelos (arquitectura, estructura, MEP) y se mostrarán federados.</div>';
     models.forEach((m, i) => {
-      h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)}">${esc(m.name)}<div class="sub">${esc(m.schema)} · ${m.elements.size.toLocaleString('es-CL')} elementos · ${m.storeys.length} niveles</div></div>
+      h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)}">${esc(m.name)}<div class="sub">${m.url ? '☁ En la nube · ' : 'Solo en este equipo · '}${esc(m.schema)} · ${m.elements.size.toLocaleString('es-CL')} elementos · ${m.storeys.length} niveles</div></div>
         <button class="icon-btn" data-act="vis" title="Mostrar/ocultar">${m.visible ? ICON.eye : ICON.eyeOff}</button>
         <button class="icon-btn" data-act="fit" title="Encuadrar">${ICON.focus}</button>
         <button class="icon-btn" data-act="del" title="Quitar">${ICON.trash}</button></div>`;
     });
-    if (repoModels && repoModels.length){
-      h += '<div style="padding:12px 14px 4px;font-weight:600;color:var(--muted)">Modelos publicados</div>';
-      repoModels.forEach((r, i) => { const loaded = models.some(m => m.url && m.url.endsWith(r.file));
+    if (repoModels && repoModels.length){ /* modelos guardados en la nube */
+      h += '<div style="padding:12px 14px 4px;font-weight:600;color:var(--muted)">Modelos en la nube</div>';
+      repoModels.forEach((r, i) => { const loaded = models.some(m => m.url && decodeURIComponent(m.url).endsWith('/' + r.file));
         h += `<div class="row">${ICON.file}<div class="name">${esc(r.name || r.file)}<div class="sub">${esc(r.description || r.file)}</div></div><button class="btn" data-repo="${i}" ${loaded ? 'disabled' : ''}>${loaded ? 'Cargado' : 'Abrir'}</button></div>`; });
     }
     h += '<div id="urlBox" style="display:none;padding:10px 14px"><div class="sub" style="color:var(--muted);font-size:11px;margin-bottom:4px">URL pública del .ifc (debe permitir CORS)</div><div style="display:flex;gap:6px"><input id="urlIn" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px" placeholder="https://…/modelo.ifc"><button class="btn g" id="urlGo">Abrir</button></div></div>';
@@ -855,6 +880,131 @@ function focusComment(id){
   if (tab === 'comments') $$('.cmt').forEach(el => el.style.background = el.dataset.id === id ? '#eef6ff' : '');
 }
 
+/* ---------- cloud (GitHub repository) ---------- */
+// Los modelos se guardan como archivos en la carpeta models/ del repositorio que publica este visor,
+// mediante la API de GitHub y un token personal que solo queda en el navegador de quien guarda.
+function repoGuess(){
+  const host = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+  if (host.endsWith('.github.io')){ const owner = host.split('.')[0]; return { owner, repo: seg && !/\.html?$/.test(seg) ? seg : owner + '.github.io' }; }
+  return { owner: 'fcc1424', repo: 'visor-ifc' };
+}
+const gh = Object.assign({ branch: 'main' }, repoGuess(), store.get('ifcv-gh', {}));
+let ghToken = store.get('ifcv-gh-token', '') || sessionToken();
+function sessionToken(){ try { return sessionStorage.getItem('ifcv-gh-token') || ''; } catch { return ''; } }
+const MAX_MB = 95;
+const safeFileName = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, ' ').trim().replace(/\.ifc$/i, '') + '.ifc';
+const publicUrl = file => new URL('models/' + encodeURIComponent(file), location.href).href;
+
+async function ghApi(path, opts = {}){
+  const r = await fetch('https://api.github.com/repos/' + gh.owner + '/' + gh.repo + path, {
+    ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + ghToken, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  if (!r.ok){
+    let msg = ''; try { msg = (await r.json()).message || ''; } catch {}
+    if (r.status === 401) throw new Error('El token no es válido o expiró. Crea uno nuevo.');
+    if (r.status === 403 || r.status === 404) throw new Error(`Sin permiso de escritura en ${gh.owner}/${gh.repo}. Revisa que el token tenga acceso a ese repositorio con permiso "Contents: Read and write". (${msg || r.status})`);
+    if (r.status === 409 || r.status === 422) throw new Error('GitHub rechazó el cambio (' + msg + '). Intenta de nuevo.');
+    throw new Error('Error de GitHub ' + r.status + (msg ? ': ' + msg : ''));
+  }
+  return r.status === 204 ? null : r.json();
+}
+function bufToBase64(buf){
+  const bytes = new Uint8Array(buf); let bin = ''; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+const b64ToUtf8 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+function pendingModels(){ return models.filter(m => m.bytes && !m.url); }
+function updateSaveBtn(){
+  const n = pendingModels().length, b = $('#btnSave');
+  b.classList.toggle('saved', models.length > 0 && n === 0);
+  b.title = !models.length ? 'Carga un modelo para guardarlo en la nube' : n ? `Guardar ${n} modelo(s) en la nube` : 'Todos los modelos abiertos ya están en la nube';
+}
+
+function openSaveDialog(){
+  const list = pendingModels();
+  if (!models.length) return toast('Primero carga un modelo IFC desde tu equipo');
+  if (!list.length) return toast('Los modelos abiertos ya están guardados en la nube');
+  const existing = new Set((repoModels || []).map(r => r.file));
+  let h = `<div class="mlist">` + list.map((m, i) => {
+    const file = safeFileName(m.name), mb = m.bytes.byteLength / 1048576, big = mb > MAX_MB;
+    return `<div class="row" style="flex-wrap:wrap"><input type="checkbox" class="chk" data-s="${i}" ${big ? 'disabled' : 'checked'}>
+      <div class="name"><b>${esc(m.name)}</b><div class="sub">${mb < 1 ? Math.max(1, Math.round(mb * 1024)) + ' KB' : mb.toFixed(1) + ' MB'}${big ? ' · supera el límite de ' + MAX_MB + ' MB de GitHub' : existing.has(file) ? ' · reemplazará el que ya está en la nube' : ''}</div></div>
+      <input type="text" data-d="${i}" placeholder="Descripción (opcional)" style="flex-basis:100%;margin-top:6px"></div>`; }).join('') + `</div>`;
+  if (!ghToken){
+    h += `<label class="f">Token de GitHub<span>Se necesita una sola vez por navegador. Créalo en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>: en <i>Repository access</i> elige solo <b>${esc(gh.owner)}/${esc(gh.repo)}</b> y en <i>Permissions → Contents</i> elige <b>Read and write</b>.</span>
+      <input type="password" id="ghTok" autocomplete="off" placeholder="github_pat_…"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" id="ghRemember" checked> Recordar el token en este navegador</label>`;
+  } else {
+    h += `<div class="note">Se guardará en <b>${esc(gh.owner)}/${esc(gh.repo)}</b>, carpeta <code>models/</code>. <a href="#" id="ghForget">Usar otro token</a></div>`;
+  }
+  h += `<div class="note warn">El repositorio es público: cualquiera con el enlace del visor podrá abrir y descargar estos modelos.</div>
+    <div class="prog" id="saveProg"><i></i></div><div class="err" id="saveErr"></div>`;
+  $('#saveBody').innerHTML = h;
+  $('#saveGo').disabled = false; $('#saveGo').textContent = 'Guardar';
+  $('#saveModal').classList.add('show');
+  const f = $('#ghForget'); if (f) f.onclick = e => { e.preventDefault(); forgetToken(); openSaveDialog(); };
+  setTimeout(() => ($('#ghTok') || $('[data-d="0"]'))?.focus(), 50);
+}
+function forgetToken(){ ghToken = ''; try { localStorage.removeItem('ifcv-gh-token'); sessionStorage.removeItem('ifcv-gh-token'); } catch {} }
+function closeSave(){ $('#saveModal').classList.remove('show'); }
+$('#saveCancel').onclick = closeSave;
+$('#saveModal').addEventListener('click', e => { if (e.target.id === 'saveModal') closeSave(); });
+
+async function doSave(){
+  const err = $('#saveErr'), prog = $('#saveProg'), bar = prog.querySelector('i');
+  err.style.display = 'none';
+  const tokIn = $('#ghTok');
+  if (tokIn){
+    const t = tokIn.value.trim(); if (!t){ err.textContent = 'Pega el token de GitHub para continuar.'; err.style.display = 'block'; return; }
+    ghToken = t;
+    try { if ($('#ghRemember').checked) localStorage.setItem('ifcv-gh-token', JSON.stringify(t)); else sessionStorage.setItem('ifcv-gh-token', t); } catch {}
+  }
+  const list = pendingModels(), chosen = [];
+  $$('#saveBody [data-s]').forEach(cb => { if (cb.checked) chosen.push({ m: list[+cb.dataset.s], desc: $(`#saveBody [data-d="${cb.dataset.s}"]`).value.trim() }); });
+  if (!chosen.length){ err.textContent = 'Marca al menos un modelo.'; err.style.display = 'block'; return; }
+  $('#saveGo').disabled = true; prog.style.display = 'block';
+  const step = (k, txt) => { bar.style.width = k + '%'; $('#saveGo').textContent = txt; };
+  try {
+    step(5, 'Conectando…');
+    const ref = await ghApi(`/git/ref/heads/${gh.branch}`);
+    const head = ref.object.sha;
+    const commit = await ghApi(`/git/commits/${head}`);
+    let manifest = [];
+    try { const c = await ghApi(`/contents/models/models.json?ref=${gh.branch}`); manifest = JSON.parse(b64ToUtf8(c.content)); if (!Array.isArray(manifest)) manifest = []; }
+    catch (e){ if (!/permiso|404/.test(e.message)) throw e; }
+    const tree = [];
+    for (let i = 0; i < chosen.length; i++){
+      const { m, desc } = chosen[i]; const file = safeFileName(m.name);
+      step(10 + 70 * i / chosen.length, `Subiendo ${i + 1}/${chosen.length}…`);
+      const blob = await ghApi('/git/blobs', { method: 'POST', body: JSON.stringify({ content: bufToBase64(m.bytes), encoding: 'base64' }) });
+      tree.push({ path: 'models/' + file, mode: '100644', type: 'blob', sha: blob.sha });
+      const entry = { file, name: m.name.replace(/\.ifc$/i, ''), description: desc || '', saved: new Date().toISOString().slice(0, 10) };
+      const idx = manifest.findIndex(x => x.file === file);
+      if (idx >= 0) manifest[idx] = { ...manifest[idx], ...entry, description: desc || manifest[idx].description || '' }; else manifest.push(entry);
+      m._file = file;
+    }
+    step(85, 'Registrando…');
+    tree.push({ path: 'models/models.json', mode: '100644', type: 'blob', content: JSON.stringify(manifest, null, 2) + '\n' });
+    const newTree = await ghApi('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+    const names = chosen.map(c => c.m.name).join(', ');
+    const newCommit = await ghApi('/git/commits', { method: 'POST', body: JSON.stringify({ message: 'Guardar modelo: ' + names, tree: newTree.sha, parents: [head] }) });
+    await ghApi(`/git/refs/heads/${gh.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: newCommit.sha }) });
+    step(100, 'Listo');
+    for (const { m } of chosen){ m.url = publicUrl(m._file); m.bytes = null; }
+    repoModels = manifest;
+    closeSave(); updateSaveBtn(); if (tab === 'models') renderLeft();
+    toast('Guardado en la nube. Estará disponible para todos en 1 o 2 minutos.', 5000);
+  } catch (e){
+    console.error(e); err.textContent = e.message; err.style.display = 'block';
+    if (/token no es válido/.test(e.message)) forgetToken();
+    $('#saveGo').disabled = false; $('#saveGo').textContent = 'Reintentar'; prog.style.display = 'none';
+  }
+}
+$('#saveGo').onclick = doSave;
+$('#btnSave').onclick = openSaveDialog;
+
 /* ---------- toolbar actions ---------- */
 $('#btnLoad').onclick = $('#btnLoad2').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = e => { loadFiles([...e.target.files]); e.target.value = ''; };
@@ -878,6 +1028,7 @@ $('#btnShare').onclick = async () => {
 window.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
   const k = e.key.toLowerCase();
+  if (k === 'escape' && $('#saveModal').classList.contains('show')){ closeSave(); return; }
   if (k === 'escape'){ if (mode !== 'select') setMode('select'); else select(null); if (draft){ draft = null; renderCommentsPanel(); renderComments3D(); } }
   else if (k === 'f') $('#btnFit').click();
   else if (k === 'h') $('#btnHide').click();
@@ -899,7 +1050,7 @@ window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop')
 /* ---------- start ---------- */
 renderLeft();
 initIfc().catch(e => toast('No se pudo iniciar el motor IFC: ' + e.message, 6000));
-loadRepoManifest();
+loadRepoManifest(); updateSaveBtn();
 (async () => {
   const q = new URLSearchParams(location.search).get('model');
   if (q) for (const u of q.split(',').filter(Boolean)) await loadFromUrl(new URL(u, location.href).href);
