@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor BIM IFC</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2376b82a'/><path d='M8 22V12l8-5 8 5v10l-8 4z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --green:#76b82a; --green-d:#5f9a1d; --bg:#eef0f3; --panel:#fff; --line:#e2e5ea;
+  --text:#1f2933; --muted:#6b7684; --accent:#1f8ee6; --danger:#d64545;
+  --rail:72px; --left:300px; --right:320px; --top:44px; --tool:46px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--text);background:var(--bg);font-size:13px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+header{height:var(--top);background:var(--green);color:#fff;display:flex;align-items:center;padding:0 14px;gap:12px}
+header .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.2px}
+header .title{flex:1;text-align:center;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:6px;padding:6px 10px}
+header .hbtn:hover{background:rgba(255,255,255,.28)}
+.toolbar{height:var(--tool);background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 10px 0 calc(var(--rail) + 8px);overflow-x:auto;white-space:nowrap}
+.tb{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:6px;padding:6px 10px;color:var(--text)}
+.tb:hover{background:#f2f4f6}
+.tb.on{background:#e9f4dc;border-color:#c5e3a3;color:#3f6d0f}
+.tb.primary{background:var(--green);color:#fff}
+.tb.primary:hover{background:var(--green-d)}
+.tb svg{width:16px;height:16px;flex:none}
+.sep{width:1px;height:24px;background:var(--line);margin:0 6px;flex:none}
+.layout{position:absolute;top:calc(var(--top) + var(--tool));left:0;right:0;bottom:0;display:flex}
+.rail{width:var(--rail);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:2px;flex:none}
+.rail button{width:64px;border:0;background:none;border-radius:8px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.rail button svg{width:22px;height:22px}
+.rail button:hover{background:#f2f4f6;color:var(--text)}
+.rail button.on{color:var(--green-d);background:#f0f7e7}
+.left{width:var(--left);flex:none;padding:10px 0 10px 10px;display:flex}
+.left.hidden{display:none}
+.card{background:var(--panel);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+.card h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card h2 .badge{background:#eef0f3;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:500;color:var(--muted)}
+.card h2 .sp{flex:1}
+.card .body{overflow:auto;flex:1;padding:6px 0}
+.card .foot{border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap}
+.center{flex:1;position:relative;margin:10px;border-radius:10px;overflow:hidden;background:linear-gradient(#f9fafb,#e6e9ee);box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}
+#viewport{position:absolute;inset:0}
+#viewport canvas{display:block}
+.right{width:var(--right);flex:none;padding:10px 10px 10px 0;display:flex}
+.right.hidden{display:none}
+.row{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid #f1f2f4}
+.row:hover{background:#f8f9fa}
+.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sub{color:var(--muted);font-size:11px}
+.row .cnt{color:var(--muted);font-size:11px}
+.icon-btn{border:0;background:none;padding:4px;border-radius:5px;color:var(--muted);display:inline-flex}
+.icon-btn:hover{background:#eceff2;color:var(--text)}
+.icon-btn svg{width:16px;height:16px}
+.empty{padding:18px 16px;color:var(--muted);line-height:1.5}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px}
+.btn:hover{background:#f4f6f8}
+.btn.g{background:var(--green);border-color:var(--green);color:#fff}
+.btn.g:hover{background:var(--green-d)}
+.props table{width:100%;border-collapse:collapse}
+.props td{padding:4px 14px;vertical-align:top;border-bottom:1px solid #f3f4f6;word-break:break-word}
+.props td:first-child{color:var(--muted);width:42%}
+.props details{border-bottom:1px solid var(--line)}
+.props summary{padding:8px 14px;font-weight:600;cursor:pointer;background:#fafbfc}
+.props .head{padding:10px 14px;border-bottom:1px solid var(--line)}
+.props .head .t{font-weight:600;font-size:14px}
+.props .head .c{color:var(--muted);margin-top:2px}
+.tree ul{list-style:none;margin:0;padding-left:14px}
+.tree>ul{padding-left:6px}
+.tree li{margin:0}
+.tree .node{display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.tree .node:hover{background:#f2f4f6}
+.tree .node.sel{background:#dcecfb}
+.tree .tw{width:14px;text-align:center;color:var(--muted);flex:none}
+.tree .ty{color:var(--muted);font-size:11px}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(255,255,255,.75);z-index:5}
+#overlay.show{display:flex}
+.spinner{width:36px;height:36px;border:4px solid #d7dce2;border-top-color:#4a5562;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#overlay .t{font-size:18px;font-weight:600}
+#overlay .s{color:var(--muted)}
+#drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(118,184,42,.15);border:3px dashed var(--green);z-index:6;font-size:18px;font-weight:600;color:#3f6d0f;border-radius:10px}
+#drop.show{display:flex}
+#welcome{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);text-align:center;padding:20px;pointer-events:none}
+#welcome .big{font-size:18px;color:var(--text);font-weight:600}
+#welcome button{pointer-events:auto}
+.hint{position:absolute;left:12px;bottom:10px;background:rgba(255,255,255,.88);border-radius:6px;padding:5px 9px;color:var(--muted);font-size:11px;pointer-events:none}
+.modehint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1f2933;color:#fff;border-radius:16px;padding:6px 14px;font-size:12px;display:none;z-index:4}
+.modehint.show{display:block}
+.popover{position:absolute;top:calc(var(--top) + var(--tool) - 2px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:12px;z-index:20;display:none;width:260px}
+.popover.show{display:block}
+.popover label{display:flex;align-items:center;gap:8px;margin:6px 0}
+.popover input[type=range]{width:100%}
+.label3d{background:#1f2933;color:#fff;padding:2px 7px;border-radius:10px;font-size:11px;white-space:nowrap;pointer-events:none}
+.pin{min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#f39c12;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;margin-bottom:4px}
+.pin span{color:#fff;font-weight:700;font-size:11px}
+.pin.active{background:var(--accent)}
+.cmt{padding:10px 14px;border-bottom:1px solid #f1f2f4;cursor:pointer}
+.cmt:hover{background:#f8f9fa}
+.cmt .h{display:flex;gap:8px;align-items:center}
+.cmt .n{background:#f39c12;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 7px}
+.cmt .a{font-weight:600;flex:1}
+.cmt .el{color:var(--muted);font-size:11px;margin-top:3px}
+.cmt .tx{margin-top:4px;white-space:pre-wrap}
+.cform{padding:10px 14px;border-bottom:1px solid var(--line);background:#fffaf0}
+.cform textarea,.cform input{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px;margin:4px 0}
+.cform textarea{min-height:70px;resize:vertical}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2933;color:#fff;padding:8px 14px;border-radius:8px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.search{margin:8px 12px;display:flex}
+.search input{flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.chk{accent-color:var(--green)}
+@media (max-width: 900px){
+  :root{--left:240px;--right:250px}
+}
+@media (max-width: 700px){
+  .left,.right{position:absolute;z-index:8;top:0;bottom:0;background:transparent}
+  .left{left:var(--rail)} .right{right:0}
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+    "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.81/web-ifc-api.js"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 32 32"><path d="M8 22V12l8-5 8 5v10l-8 4z" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    Visor BIM
+  </div>
+  <div class="title" id="hdrTitle">Sin modelos cargados</div>
+  <button class="hbtn" id="btnShare" title="Copiar enlace con los modelos cargados desde URL">Compartir enlace</button>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <button class="tb primary" id="btnLoad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Cargar IFC</button>
+  <input type="file" id="fileInput" accept=".ifc" multiple hidden>
+  <div class="sep"></div>
+  <button class="tb on" data-mode="select" title="Seleccionar (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-2 6z"/></svg>Seleccionar</button>
+  <button class="tb" data-mode="measure" title="Medir distancia (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Medir</button>
+  <button class="tb" data-mode="comment" title="Agregar comentario (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Comentar</button>
+  <div class="sep"></div>
+  <button class="tb" id="btnSection" title="Plano de corte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Corte</button>
+  <button class="tb" id="btnViews" title="Vistas predefinidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Vistas</button>
+  <button class="tb" id="btnFit" title="Ajustar vista (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ajustar</button>
+  <div class="sep"></div>
+  <button class="tb" id="btnIsolate" title="Aislar selección (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Aislar</button>
+  <button class="tb" id="btnHide" title="Ocultar selección (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.4M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1"/></svg>Ocultar</button>
+  <button class="tb" id="btnShowAll" title="Mostrar todo (A)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Mostrar todo</button>
+  <button class="tb" id="btnXray" title="Rayos X (X)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/></svg>Rayos X</button>
+  <div class="sep"></div>
+  <button class="tb" id="btnShot" title="Descargar captura PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Captura</button>
+  <button class="tb" id="btnProps" title="Mostrar/ocultar panel de propiedades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>Propiedades</button>
+</div>
+
+<div class="popover" id="popSection">
+  <label><input type="checkbox" class="chk" id="secOn"> Activar plano de corte</label>
+  <label>Dirección
+    <select id="secAxis" style="flex:1">
+      <option value="y">Horizontal (planta)</option>
+      <option value="x">Vertical X</option>
+      <option value="z">Vertical Y</option>
+    </select>
+  </label>
+  <input type="range" id="secPos" min="0" max="1000" value="600">
+  <label><input type="checkbox" class="chk" id="secFlip"> Invertir lado</label>
+  <label><input type="checkbox" class="chk" id="secShowPlane" checked> Mostrar plano</label>
+</div>
+<div class="popover" id="popViews" style="width:180px">
+  <button class="btn" style="width:100%;margin:3px 0" data-view="iso">Isométrica</button>
+  <button class="btn" style="width:100%;margin:3px 0" data-view="top">Planta (superior)</button>
+  <button class="btn" style="width:100%;margin:3px 0" data-view="front">Frontal</button>
+  <button class="btn" style="width:100%;margin:3px 0" data-view="back">Posterior</button>
+  <button class="btn" style="width:100%;margin:3px 0" data-view="left">Lateral izquierda</button>
+  <button class="btn" style="width:100%;margin:3px 0" data-view="right">Lateral derecha</button>
+</div>
+
+<div class="layout">
+  <nav class="rail" id="rail">
+    <button data-tab="models" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Modelos</button>
+    <button data-tab="levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Niveles</button>
+    <button data-tab="tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v4H4zM14 10h6v4h-6zM14 17h6v4h-6zM7 8v11h7M7 12h7"/></svg>Árbol</button>
+    <button data-tab="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Categorías</button>
+    <button data-tab="comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Comentarios</button>
+    <button data-tab="measures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17L17 3l4 4L7 21z"/></svg>Medidas</button>
+  </nav>
+
+  <aside class="left" id="left">
+    <div class="card" id="leftCard"></div>
+  </aside>
+
+  <main class="center" id="center">
+    <div id="viewport"></div>
+    <div id="welcome">
+      <svg width="64" height="64" viewBox="0 0 32 32"><path d="M8 22V12l8-5 8 5v10l-8 4z" fill="none" stroke="#9aa5b1" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 12l8 5 8-5M16 17v9" fill="none" stroke="#9aa5b1" stroke-width="1.6"/></svg>
+      <div class="big">Arrastra un archivo .ifc aquí</div>
+      <div>o usa el botón para abrirlo desde tu equipo. El archivo se procesa en tu navegador y no se sube a ningún servidor.</div>
+      <button class="btn g" id="btnLoad2">Cargar IFC</button>
+    </div>
+    <div class="modehint" id="modeHint"></div>
+    <div class="hint">Orbitar: clic izq. · Desplazar: clic der. · Zoom: rueda · Doble clic: centrar elemento</div>
+    <div id="overlay"><div class="spinner"></div><div class="t">Procesando…</div><div class="s" id="overlayMsg">Esto puede llevar un tiempo</div></div>
+    <div id="drop">Suelta el archivo IFC para cargarlo</div>
+  </main>
+
+  <aside class="right" id="right">
+    <div class="card">
+      <h2>Propiedades<span class="sp"></span><button class="icon-btn" id="closeProps" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+      <div class="body props" id="props"><div class="empty">Selecciona un elemento del modelo para ver sus atributos, conjuntos de propiedades, cantidades y materiales.</div></div>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import * as WebIFC from 'web-ifc';
+
+// El motor WASM se sirve junto a la página (carpeta vendor/) para no depender de terceros.
+const WASM_PATH = new URL('vendor/', location.href).href;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.4M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex:none;color:#76b82a"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>',
+};
+function toast(msg, ms = 2200){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), ms); }
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const val = a => (a && typeof a === 'object' && 'value' in a) ? a.value : a;
+
+const CAT_ES = {
+  IFCWALL:'Muros', IFCWALLSTANDARDCASE:'Muros', IFCCURTAINWALL:'Muros cortina', IFCSLAB:'Losas', IFCROOF:'Techumbres',
+  IFCBEAM:'Vigas', IFCCOLUMN:'Pilares', IFCMEMBER:'Miembros', IFCPLATE:'Placas', IFCFOOTING:'Fundaciones', IFCPILE:'Pilotes',
+  IFCDOOR:'Puertas', IFCWINDOW:'Ventanas', IFCSTAIR:'Escaleras', IFCSTAIRFLIGHT:'Tramos de escalera', IFCRAMP:'Rampas', IFCRAMPFLIGHT:'Tramos de rampa',
+  IFCRAILING:'Barandas', IFCCOVERING:'Revestimientos', IFCSPACE:'Espacios', IFCFURNISHINGELEMENT:'Mobiliario', IFCFURNITURE:'Mobiliario',
+  IFCBUILDINGELEMENTPROXY:'Elementos genéricos', IFCOPENINGELEMENT:'Vanos', IFCSITE:'Terreno', IFCREINFORCINGBAR:'Barras de refuerzo',
+  IFCPIPESEGMENT:'Cañerías', IFCPIPEFITTING:'Fittings de cañería', IFCDUCTSEGMENT:'Ductos', IFCDUCTFITTING:'Fittings de ducto',
+  IFCFLOWSEGMENT:'Segmentos MEP', IFCFLOWFITTING:'Fittings MEP', IFCFLOWTERMINAL:'Terminales MEP', IFCSANITARYTERMINAL:'Artefactos sanitarios',
+  IFCLIGHTFIXTURE:'Luminarias', IFCCABLECARRIERSEGMENT:'Escalerillas', IFCFLOWCONTROLLER:'Válvulas / control', IFCELEMENTASSEMBLY:'Ensambles',
+  IFCTRANSPORTELEMENT:'Ascensores / transporte', IFCGEOGRAPHICELEMENT:'Elementos geográficos', IFCANNOTATION:'Anotaciones'
+};
+function catLabel(t){ t = String(t).toUpperCase(); return CAT_ES[t] || ('Ifc' + t.slice(3).charAt(0) + t.slice(4).toLowerCase()); }
+
+/* ---------- three.js scene ---------- */
+const vp = $('#viewport');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+vp.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+vp.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 20000);
+camera.position.set(20, 15, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(30, 60, 20); scene.add(sun);
+const sun2 = new THREE.DirectionalLight(0xffffff, 0.6); sun2.position.set(-30, 20, -40); scene.add(sun2);
+let grid = new THREE.GridHelper(100, 50, 0xb8c0c9, 0xd6dbe1); grid.material.transparent = true; grid.material.opacity = .6; scene.add(grid);
+
+const matOpaque = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const transMats = new Map();
+function transMat(alpha){ const k = Math.round(alpha * 20) / 20; if (!transMats.has(k)) transMats.set(k, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: Math.max(k, .15), depthWrite: false })); return transMats.get(k); }
+const matSelect = new THREE.MeshLambertMaterial({ color: 0x2f95ea, emissive: 0x0b3d66, side: THREE.DoubleSide, depthTest: true });
+const matGhost = new THREE.MeshLambertMaterial({ color: 0x9aa5b1, transparent: true, opacity: .08, depthWrite: false, side: THREE.DoubleSide });
+
+function resize(){ const w = vp.clientWidth, h = vp.clientHeight; if (!w || !h) return; renderer.setSize(w, h); labelRenderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(vp); resize();
+
+let anim = null;
+function loop(t){
+  requestAnimationFrame(loop);
+  if (anim){ const k = Math.min(1, (t - anim.t0) / anim.dur), e = 1 - Math.pow(1 - k, 3);
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.c0, anim.c1, e); if (k >= 1) anim = null; }
+  controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+function flyTo(pos, target, dur = 450){ anim = { t0: performance.now(), dur, p0: camera.position.clone(), p1: pos.clone(), c0: controls.target.clone(), c1: target.clone() }; }
+
+/* ---------- state ---------- */
+const ifcApi = new WebIFC.IfcAPI();
+let ifcReady = null;
+const models = [];                // {uid, modelID, name, url, group, elements:Map, storeys:[], tree, visible}
+let uidSeq = 1;
+let baseCoord = null;             // coordination matrix of first model (for federation)
+let selected = null;              // {m, id}
+const hidden = new Set();         // "uid:id"
+let isolated = null;              // Set of keys or null
+const storeyOff = new Set();      // "uid:storeyId"
+const catOff = new Set(['IFCSPACE', 'IFCOPENINGELEMENT']);
+let xray = false;
+let mode = 'select';
+
+async function initIfc(){
+  if (!ifcReady){ ifcApi.SetWasmPath(WASM_PATH, true); ifcReady = ifcApi.Init(undefined, true); }
+  return ifcReady;
+}
+
+/* ---------- loading ---------- */
+function showOverlay(on, msg){ $('#overlay').classList.toggle('show', on); if (msg) $('#overlayMsg').textContent = msg; }
+
+async function loadIfcBuffer(buf, name, url = null){
+  showOverlay(true, `Leyendo ${name}…`); await nextFrame();
+  try {
+    await initIfc();
+    const modelID = ifcApi.OpenModel(new Uint8Array(buf), { COORDINATE_TO_ORIGIN: true });
+    showOverlay(true, `Generando geometría de ${name}…`); await nextFrame();
+    const uid = uidSeq++;
+    const group = new THREE.Group(); group.name = name;
+    const m = { uid, modelID, name, url, group, elements: new Map(), storeys: [], tree: null, visible: true, schema: ifcApi.GetModelSchema(modelID) };
+
+    const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), mat4 = new THREE.Matrix4(), nmat = new THREE.Matrix3();
+    ifcApi.StreamAllMeshes(modelID, (flat) => {
+      const id = flat.expressID, pgs = flat.geometries, parts = {};
+      for (let i = 0; i < pgs.size(); i++){
+        const pg = pgs.get(i), c = pg.color;
+        const g = ifcApi.GetGeometry(modelID, pg.geometryExpressID);
+        const v = ifcApi.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize());
+        const ix = ifcApi.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize());
+        const key = c.w < 0.99 ? 't' + Math.round(c.w * 20) : 'o';
+        const P = parts[key] || (parts[key] = { p: [], n: [], c: [], i: [], a: c.w });
+        const base = P.p.length / 3;
+        mat4.fromArray(pg.flatTransformation); nmat.getNormalMatrix(mat4);
+        for (let k = 0; k < v.length; k += 6){
+          v3.set(v[k], v[k+1], v[k+2]).applyMatrix4(mat4); P.p.push(v3.x, v3.y, v3.z);
+          n3.set(v[k+3], v[k+4], v[k+5]).applyMatrix3(nmat).normalize(); P.n.push(n3.x, n3.y, n3.z);
+          P.c.push(c.x, c.y, c.z);
+        }
+        for (let k = 0; k < ix.length; k++) P.i.push(ix[k] + base);
+        g.delete();
+      }
+      const meshes = [];
+      for (const k in parts){
+        const P = parts[k]; if (!P.i.length) continue;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.n, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(P.c, 3));
+        geo.setIndex(P.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(P.i, 1) : new THREE.Uint16BufferAttribute(P.i, 1));
+        geo.computeBoundingSphere();
+        const baseMat = k === 'o' ? matOpaque : transMat(P.a);
+        const mesh = new THREE.Mesh(geo, baseMat);
+        mesh.userData = { uid, id, baseMat };
+        if (k !== 'o') mesh.renderOrder = 1;
+        group.add(mesh); meshes.push(mesh);
+      }
+      if (meshes.length){
+        let type = 'IFCPRODUCT'; try { type = String(ifcApi.GetNameFromTypeCode(ifcApi.GetLineType(modelID, id))).toUpperCase(); } catch {}
+        m.elements.set(id, { meshes, type, storey: null });
+      }
+    });
+
+    // federation: align every model to the first model's coordinate system
+    const coord = new THREE.Matrix4().fromArray(ifcApi.GetCoordinationMatrix(modelID));
+    if (!baseCoord) baseCoord = coord.clone();
+    else { group.matrixAutoUpdate = false; group.matrix.copy(baseCoord).multiply(coord.clone().invert()); group.updateMatrixWorld(true); }
+
+    showOverlay(true, 'Leyendo estructura espacial…'); await nextFrame();
+    try {
+      m.tree = await ifcApi.properties.getSpatialStructure(modelID, false);
+      const walk = (node, storey) => {
+        if (String(node.type).toUpperCase() === 'IFCBUILDINGSTOREY'){
+          let nm = 'Nivel', elev = null;
+          try { const l = ifcApi.GetLine(modelID, node.expressID); nm = val(l.Name) || val(l.LongName) || nm; elev = val(l.Elevation); } catch {}
+          storey = { id: node.expressID, name: nm, elev, ids: [] }; m.storeys.push(storey);
+        }
+        if (storey && m.elements.has(node.expressID)){ m.elements.get(node.expressID).storey = storey.id; storey.ids.push(node.expressID); }
+        (node.children || []).forEach(ch => walk(ch, storey));
+      };
+      walk(m.tree, null);
+      m.storeys.sort((a, b) => (b.elev ?? 0) - (a.elev ?? 0));
+    } catch (e){ console.warn('Estructura espacial no disponible', e); }
+
+    scene.add(group); models.push(m);
+    refreshVisibility(); updateGrid(); fitAll(false);
+    $('#welcome').style.display = 'none';
+    updateTitle(); renderLeft(); renderComments3D();
+    toast(`${name}: ${m.elements.size.toLocaleString('es-CL')} elementos cargados`);
+  } catch (e){
+    console.error(e); toast('No se pudo leer el archivo IFC: ' + (e.message || e), 5000);
+  } finally { showOverlay(false); }
+}
+
+async function loadFromUrl(url){
+  showOverlay(true, 'Descargando modelo…');
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer();
+    const name = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'modelo.ifc';
+    await loadIfcBuffer(buf, name, url);
+  } catch (e){ showOverlay(false); toast('No se pudo descargar ' + url + ' (' + e.message + ')', 5000); }
+}
+async function loadFiles(files){
+  for (const f of files){
+    if (!/\.ifc$/i.test(f.name)){ toast(f.name + ' no es un archivo .ifc'); continue; }
+    await loadIfcBuffer(await f.arrayBuffer(), f.name);
+  }
+}
+
+function removeModel(m){
+  if (selected && selected.m === m) select(null);
+  scene.remove(m.group);
+  m.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  try { ifcApi.CloseModel(m.modelID); } catch {}
+  models.splice(models.indexOf(m), 1);
+  for (const k of [...hidden]) if (k.startsWith(m.uid + ':')) hidden.delete(k);
+  if (!models.length){ baseCoord = null; $('#welcome').style.display = ''; }
+  updateTitle(); renderLeft(); renderComments3D(); updateGrid();
+}
+
+function updateTitle(){
+  $('#hdrTitle').textContent = models.length ? (models.length === 1 ? models[0].name : `${models.length} modelos federados`) : 'Sin modelos cargados';
+  document.title = models.length ? models.map(m => m.name).join(', ') + ' · Visor BIM' : 'Visor BIM IFC';
+}
+
+/* ---------- visibility ---------- */
+const keyOf = (m, id) => m.uid + ':' + id;
+function elemVisible(m, id, e){
+  if (!m.visible) return false;
+  const k = keyOf(m, id);
+  if (hidden.has(k)) return false;
+  if (isolated) return isolated.has(k);
+  if (catOff.has(e.type)) return false;
+  if (e.storey != null && storeyOff.has(m.uid + ':' + e.storey)) return false;
+  return true;
+}
+function refreshVisibility(){
+  for (const m of models){
+    m.group.visible = m.visible;
+    for (const [id, e] of m.elements){
+      const vis = elemVisible(m, id, e);
+      const isSel = selected && selected.m === m && selected.id === id;
+      for (const mesh of e.meshes){
+        mesh.visible = xray ? m.visible : vis;
+        mesh.material = isSel ? matSelect : (xray ? matGhost : mesh.userData.baseMat);
+      }
+    }
+  }
+  $('#btnXray').classList.toggle('on', xray);
+}
+
+function visibleBox(){
+  const box = new THREE.Box3();
+  for (const m of models) if (m.visible) for (const [id, e] of m.elements) if (elemVisible(m, id, e)) for (const mesh of e.meshes) box.expandByObject(mesh);
+  if (box.isEmpty()) for (const m of models) box.expandByObject(m.group);
+  return box;
+}
+function updateGrid(){
+  const box = new THREE.Box3(); models.forEach(m => box.expandByObject(m.group));
+  scene.remove(grid);
+  if (box.isEmpty()){ grid = new THREE.GridHelper(100, 50, 0xb8c0c9, 0xd6dbe1); }
+  else { const s = box.getSize(new THREE.Vector3()); const size = Math.ceil(Math.max(s.x, s.z) * 1.6 / 10) * 10 || 10;
+    grid = new THREE.GridHelper(size, Math.min(100, Math.max(10, Math.round(size / 2))), 0xb8c0c9, 0xd6dbe1);
+    const c = box.getCenter(new THREE.Vector3()); grid.position.set(c.x, box.min.y - 0.01, c.z); }
+  grid.material.transparent = true; grid.material.opacity = .6; scene.add(grid);
+  updateSection();
+}
+
+/* ---------- camera ---------- */
+const VIEW_DIRS = { iso: [1, .8, 1], top: [0, 1, 0.0001], front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0] };
+function fitBox(box, dirName = null, animate = true){
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), r = box.getBoundingSphere(new THREE.Sphere()).radius || 1;
+  const dir = dirName ? new THREE.Vector3(...VIEW_DIRS[dirName]).normalize() : camera.position.clone().sub(controls.target).normalize();
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.05;
+  camera.near = Math.max(0.01, dist / 1000); camera.far = dist * 100; camera.updateProjectionMatrix();
+  const pos = c.clone().add(dir.multiplyScalar(dist));
+  if (animate) flyTo(pos, c); else { camera.position.copy(pos); controls.target.copy(c); }
+}
+function fitAll(animate = true){ fitBox(visibleBox(), models.length === 1 && !animate ? 'iso' : null, animate); }
+function fitSelected(){ if (!selected) return fitAll(); const b = new THREE.Box3(); selected.m.elements.get(selected.id).meshes.forEach(x => b.expandByObject(x)); fitBox(b); }
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2();
+function pick(ev){
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const objs = []; for (const m of models) if (m.visible) m.group.traverse(o => { if (o.isMesh && o.visible) objs.push(o); });
+  const hits = ray.intersectObjects(objs, false);
+  for (const h of hits){
+    if (secState.on && secPlane.distanceToPoint(h.point) < 0) continue;
+    const m = models.find(x => x.uid === h.object.userData.uid);
+    return { m, id: h.object.userData.id, point: h.point, normal: h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null };
+  }
+  return null;
+}
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY, e.button]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downPos || downPos[2] !== 0) return;
+  const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]); downPos = null;
+  if (moved > 4) return;
+  const h = pick(e);
+  if (mode === 'select') select(h ? { m: h.m, id: h.id } : null);
+  else if (mode === 'measure' && h) measureClick(h.point);
+  else if (mode === 'comment' && h) startComment(h);
+});
+renderer.domElement.addEventListener('dblclick', e => { const h = pick(e); if (h){ select({ m: h.m, id: h.id }); fitSelected(); } });
+
+/* ---------- selection & properties ---------- */
+function select(s){
+  selected = s; refreshVisibility(); renderProps();
+  $$('.tree .node.sel').forEach(n => n.classList.remove('sel'));
+  if (s){ const n = document.querySelector(`.tree .node[data-k="${s.m.uid}:${s.id}"]`); if (n){ n.classList.add('sel'); n.scrollIntoView({ block: 'nearest' }); } }
+}
+function fmtVal(v){
+  v = val(v);
+  if (v === true || v === 'T' || v === '.T.') return 'Sí';
+  if (v === false || v === 'F' || v === '.F.') return 'No';
+  if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString('es-CL') : v.toLocaleString('es-CL', { maximumFractionDigits: 4 });
+  if (v == null || v === '') return '—';
+  return v;
+}
+function decodeIfcStr(s){ // \X2\00F3\X0\ → ó
+  if (typeof s !== 'string') return s;
+  return s.replace(/\\X2\\([0-9A-F]+)\\X0\\/gi, (_, h) => h.match(/.{4}/g).map(x => String.fromCharCode(parseInt(x, 16))).join(''))
+          .replace(/\\X\\([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+          .replace(/\\S\\(.)/g, (_, c) => String.fromCharCode(c.charCodeAt(0) + 128));
+}
+const S = v => esc(decodeIfcStr(fmtVal(v)));
+function table(rows){ return '<table>' + rows.map(([k, v]) => `<tr><td>${esc(decodeIfcStr(k))}</td><td>${S(v)}</td></tr>`).join('') + '</table>'; }
+const propOpen = store.get('ifcv-propopen', {});
+function section(title, inner, open = true){
+  const o = propOpen[title] ?? open;
+  return `<details data-t="${esc(title)}" ${o ? 'open' : ''}><summary>${esc(decodeIfcStr(title))}</summary>${inner}</details>`;
+}
+async function renderProps(){
+  const el = $('#props');
+  if (!selected){ el.innerHTML = '<div class="empty">Selecciona un elemento del modelo para ver sus atributos, conjuntos de propiedades, cantidades y materiales.</div>'; return; }
+  const { m, id } = selected, mid = m.modelID, e = m.elements.get(id);
+  const token = (renderProps._tok = {});
+  let line = {}; try { line = ifcApi.GetLine(mid, id, false); } catch {}
+  const storey = m.storeys.find(s => s.id === e?.storey);
+  let html = `<div class="head"><div class="t">${S(line.Name) || '(sin nombre)'}</div><div class="c">${esc(catLabel(e?.type || ''))} · ${esc(prettyIfcName(e?.type || ''))}</div></div>`;
+  html += section('Atributos', table([
+    ['GlobalId', line.GlobalId], ['Nombre', line.Name], ['Descripción', line.Description], ['Tipo de objeto', line.ObjectType],
+    ['Tag', line.Tag], ['Clase IFC', prettyIfcName(e?.type || '')], ['Nivel', storey?.name], ['ExpressID', id], ['Modelo', m.name]
+  ].filter(r => val(r[1]) != null && val(r[1]) !== '')));
+  el.innerHTML = html + '<div class="empty">Cargando propiedades…</div>';
+  try {
+    const [psets, types, mats] = await Promise.all([
+      ifcApi.properties.getPropertySets(mid, id, true, false).catch(() => []),
+      ifcApi.properties.getTypeProperties(mid, id, true).catch(() => []),
+      ifcApi.properties.getMaterialsProperties(mid, id, true, true).catch(() => []),
+    ]);
+    if (token !== renderProps._tok) return;
+    const psetHtml = (p, prefix = '') => {
+      const rows = [];
+      for (const pr of (p.HasProperties || [])) rows.push([val(pr.Name), pr.NominalValue ?? (pr.EnumerationValues ? pr.EnumerationValues.map(val).join(', ') : pr.ListValues ? pr.ListValues.map(val).join(', ') : null)]);
+      for (const q of (p.Quantities || [])){
+        const k = Object.keys(q).find(k => /Value$/.test(k) && q[k] != null);
+        const unit = { LengthValue: ' m', AreaValue: ' m²', VolumeValue: ' m³', WeightValue: ' kg' }[k] || '';
+        rows.push([val(q.Name), k ? fmtVal(q[k]) + unit : null]);
+      }
+      return rows.length ? section(prefix + (val(p.Name) || 'Propiedades'), table(rows)) : '';
+    };
+    for (const p of psets) html += psetHtml(p);
+    for (const t of types){
+      html += section('Tipo: ' + (val(t.Name) || prettyIfcName(ifcApi.GetNameFromTypeCode(t.type) || '')), table([['Nombre', t.Name], ['Descripción', t.Description], ['Tag', t.Tag], ['GlobalId', t.GlobalId]].filter(r => val(r[1]))), false);
+      for (const p of (t.HasPropertySets || [])) if (p && (p.HasProperties || p.Quantities)) html += psetHtml(p, 'Tipo · ');
+    }
+    const matNames = [];
+    const collect = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(collect);
+      if (o.Name && (o.type === WebIFC.IFCMATERIAL)) matNames.push([val(o.Name), val(o.Category) || '']);
+      for (const k of ['ForLayerSet', 'MaterialLayers', 'Material', 'Materials', 'MaterialConstituents', 'MaterialProfiles', 'ForProfileSet']) if (o[k]) collect(o[k]); };
+    collect(mats);
+    const uniq = [...new Map(matNames.map(x => [x[0], x])).values()];
+    if (uniq.length) html += section('Materiales', table(uniq.map(([n, c]) => [n, c || '—'])));
+    el.innerHTML = html;
+    el.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { propOpen[d.dataset.t] = d.open; store.set('ifcv-propopen', propOpen); }));
+  } catch (err){ console.warn(err); el.innerHTML = html; }
+}
+function prettyIfcName(t){ if (!t) return ''; t = String(t).toUpperCase(); const map = { WALLSTANDARDCASE: 'WallStandardCase', BUILDINGELEMENTPROXY: 'BuildingElementProxy', BUILDINGSTOREY: 'BuildingStorey', FURNISHINGELEMENT: 'FurnishingElement', STAIRFLIGHT: 'StairFlight', CURTAINWALL: 'CurtainWall', OPENINGELEMENT: 'OpeningElement', FLOWSEGMENT: 'FlowSegment', FLOWTERMINAL: 'FlowTerminal', FLOWFITTING: 'FlowFitting', PIPESEGMENT: 'PipeSegment', DUCTSEGMENT: 'DuctSegment', REINFORCINGBAR: 'ReinforcingBar' };
+  const b = t.replace(/^IFC/, ''); return 'Ifc' + (map[b] || (b.charAt(0) + b.slice(1).toLowerCase())); }
+
+/* ---------- left panel ---------- */
+let tab = 'models';
+$$('#rail button').forEach(b => b.addEventListener('click', () => {
+  if (tab === b.dataset.tab && !$('#left').classList.contains('hidden')){ $('#left').classList.add('hidden'); b.classList.remove('on'); return; }
+  tab = b.dataset.tab; $('#left').classList.remove('hidden');
+  $$('#rail button').forEach(x => x.classList.toggle('on', x === b)); renderLeft();
+}));
+
+let repoModels = null;
+async function loadRepoManifest(){
+  try { const r = await fetch('models/models.json', { cache: 'no-store' }); if (r.ok) repoModels = await r.json(); } catch {}
+  if (tab === 'models') renderLeft();
+}
+
+function renderLeft(){
+  const c = $('#leftCard');
+  if (tab === 'models'){
+    let h = `<h2>Archivos BIM <span class="badge">${models.length}</span><span class="sp"></span></h2><div class="body">`;
+    if (!models.length) h += '<div class="empty">Aún no hay modelos cargados. Usa <b>Cargar IFC</b> o arrastra archivos al visor. Puedes cargar varios modelos (arquitectura, estructura, MEP) y se mostrarán federados.</div>';
+    models.forEach((m, i) => {
+      h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)}">${esc(m.name)}<div class="sub">${esc(m.schema)} · ${m.elements.size.toLocaleString('es-CL')} elementos · ${m.storeys.length} niveles</div></div>
+        <button class="icon-btn" data-act="vis" title="Mostrar/ocultar">${m.visible ? ICON.eye : ICON.eyeOff}</button>
+        <button class="icon-btn" data-act="fit" title="Encuadrar">${ICON.focus}</button>
+        <button class="icon-btn" data-act="del" title="Quitar">${ICON.trash}</button></div>`;
+    });
+    if (repoModels && repoModels.length){
+      h += '<div style="padding:12px 14px 4px;font-weight:600;color:var(--muted)">Modelos publicados</div>';
+      repoModels.forEach((r, i) => { const loaded = models.some(m => m.url && m.url.endsWith(r.file));
+        h += `<div class="row">${ICON.file}<div class="name">${esc(r.name || r.file)}<div class="sub">${esc(r.description || r.file)}</div></div><button class="btn" data-repo="${i}" ${loaded ? 'disabled' : ''}>${loaded ? 'Cargado' : 'Abrir'}</button></div>`; });
+    }
+    h += '<div id="urlBox" style="display:none;padding:10px 14px"><div class="sub" style="color:var(--muted);font-size:11px;margin-bottom:4px">URL pública del .ifc (debe permitir CORS)</div><div style="display:flex;gap:6px"><input id="urlIn" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px" placeholder="https://…/modelo.ifc"><button class="btn g" id="urlGo">Abrir</button></div></div>';
+    h += '</div><div class="foot"><button class="btn g" id="lpLoad">Cargar IFC</button><button class="btn" id="lpUrl">Abrir desde URL</button></div>';
+    c.innerHTML = h;
+    c.querySelectorAll('.row[data-i]').forEach(r => { const m = models[+r.dataset.i];
+      r.querySelector('[data-act=vis]').onclick = () => { m.visible = !m.visible; refreshVisibility(); renderLeft(); };
+      r.querySelector('[data-act=fit]').onclick = () => fitBox(new THREE.Box3().setFromObject(m.group));
+      r.querySelector('[data-act=del]').onclick = () => removeModel(m);
+    });
+    c.querySelectorAll('[data-repo]').forEach(b => b.onclick = () => loadFromUrl(new URL('models/' + repoModels[+b.dataset.repo].file, location.href).href));
+    $('#lpLoad').onclick = () => $('#fileInput').click();
+    $('#lpUrl').onclick = () => { $('#urlBox').style.display = ''; $('#urlIn').focus(); };
+    $('#urlGo').onclick = () => { const u = $('#urlIn').value.trim(); if (u) loadFromUrl(u); };
+    $('#urlIn').onkeydown = e => { if (e.key === 'Enter') $('#urlGo').click(); };
+  }
+  else if (tab === 'levels'){
+    const total = models.reduce((a, m) => a + m.storeys.length, 0);
+    let h = `<h2>Niveles <span class="badge">${total}</span><span class="sp"></span></h2><div class="body">`;
+    if (!total) h += '<div class="empty">No hay niveles (IfcBuildingStorey) en los modelos cargados.</div>';
+    for (const m of models){
+      if (models.length > 1 && m.storeys.length) h += `<div style="padding:10px 14px 4px;font-weight:600;color:var(--muted)">${esc(m.name)}</div>`;
+      for (const s of m.storeys){ const k = m.uid + ':' + s.id;
+        h += `<div class="row"><input type="checkbox" class="chk" data-k="${k}" ${storeyOff.has(k) ? '' : 'checked'}><div class="name">${esc(decodeIfcStr(s.name))}<div class="sub">${s.elev != null ? 'Cota ' + fmtVal(s.elev) + ' · ' : ''}${s.ids.length} elementos</div></div>
+          <button class="btn" data-solo="${k}" title="Mostrar solo este nivel">Solo</button></div>`; }
+    }
+    h += '</div><div class="foot"><button class="btn" id="lvAll">Mostrar todos</button></div>';
+    c.innerHTML = h;
+    c.querySelectorAll('input[data-k]').forEach(cb => cb.onchange = () => { cb.checked ? storeyOff.delete(cb.dataset.k) : storeyOff.add(cb.dataset.k); refreshVisibility(); });
+    c.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => {
+      storeyOff.clear(); for (const m of models) for (const s of m.storeys){ const k = m.uid + ':' + s.id; if (k !== b.dataset.solo) storeyOff.add(k); }
+      refreshVisibility(); renderLeft(); fitBox(visibleBox(), null); });
+    $('#lvAll').onclick = () => { storeyOff.clear(); refreshVisibility(); renderLeft(); };
+  }
+  else if (tab === 'cats'){
+    const counts = new Map();
+    for (const m of models) for (const e of m.elements.values()) counts.set(e.type, (counts.get(e.type) || 0) + 1);
+    const list = [...counts].sort((a, b) => catLabel(a[0]).localeCompare(catLabel(b[0]), 'es'));
+    let h = `<h2>Categorías <span class="badge">${list.length}</span><span class="sp"></span></h2><div class="body">`;
+    if (!list.length) h += '<div class="empty">Carga un modelo para ver sus categorías.</div>';
+    for (const [t, n] of list) h += `<div class="row"><input type="checkbox" class="chk" data-t="${t}" ${catOff.has(t) ? '' : 'checked'}><div class="name">${esc(catLabel(t))}<div class="sub">${prettyIfcName(t)}</div></div><span class="cnt">${n}</span></div>`;
+    h += '</div><div class="foot"><button class="btn" id="ctAll">Todas</button><button class="btn" id="ctNone">Ninguna</button></div>';
+    c.innerHTML = h;
+    c.querySelectorAll('input[data-t]').forEach(cb => cb.onchange = () => { cb.checked ? catOff.delete(cb.dataset.t) : catOff.add(cb.dataset.t); refreshVisibility(); });
+    $('#ctAll').onclick = () => { catOff.clear(); refreshVisibility(); renderLeft(); };
+    $('#ctNone').onclick = () => { list.forEach(([t]) => catOff.add(t)); refreshVisibility(); renderLeft(); };
+  }
+  else if (tab === 'tree'){
+    c.innerHTML = `<h2>Árbol del modelo<span class="sp"></span></h2><div class="search"><input id="treeSearch" placeholder="Buscar por nombre, clase o GlobalId…"></div><div class="body tree" id="treeBody"></div>`;
+    const body = $('#treeBody');
+    if (!models.length){ body.innerHTML = '<div class="empty">Carga un modelo para ver su estructura espacial.</div>'; return; }
+    const ul = document.createElement('ul'); body.appendChild(ul);
+    models.forEach(m => m.tree && ul.appendChild(treeNode(m, m.tree, 0)));
+    let t; $('#treeSearch').oninput = ev => { clearTimeout(t); t = setTimeout(() => treeSearch(ev.target.value.trim()), 250); };
+  }
+  else if (tab === 'comments') renderCommentsPanel();
+  else if (tab === 'measures') renderMeasuresPanel();
+}
+
+function nodeName(m, id){ try { const l = ifcApi.GetLine(m.modelID, id); return decodeIfcStr(val(l.Name) || val(l.LongName) || ''); } catch { return ''; } }
+function treeNode(m, node, depth){
+  const li = document.createElement('li');
+  const kids = node.children || [];
+  const isEl = m.elements.has(node.expressID);
+  const div = document.createElement('div'); div.className = 'node'; div.dataset.k = m.uid + ':' + node.expressID;
+  const name = nodeName(m, node.expressID) || (depth === 0 ? m.name : '');
+  div.innerHTML = `<span class="tw">${kids.length ? (depth < 3 ? '▾' : '▸') : ''}</span><span>${esc(name || prettyIfcName(node.type))}</span> <span class="ty">${esc(prettyIfcName(node.type))}${kids.length ? ' · ' + kids.length : ''}</span>`;
+  li.appendChild(div);
+  let childUl = null;
+  const expand = () => { if (childUl) return; childUl = document.createElement('ul'); kids.forEach(k => childUl.appendChild(treeNode(m, k, depth + 1))); li.appendChild(childUl); };
+  if (kids.length && depth < 3) expand();
+  div.querySelector('.tw').onclick = ev => { ev.stopPropagation(); if (!kids.length) return; if (!childUl){ expand(); div.querySelector('.tw').textContent = '▾'; } else { const hid = childUl.style.display === 'none'; childUl.style.display = hid ? '' : 'none'; div.querySelector('.tw').textContent = hid ? '▾' : '▸'; } };
+  div.onclick = () => {
+    if (isEl){ select({ m, id: node.expressID }); fitSelected(); }
+    else { // spatial container: fit its contents
+      const ids = []; const walk = n => { if (m.elements.has(n.expressID)) ids.push(n.expressID); (n.children || []).forEach(walk); }; walk(node);
+      const b = new THREE.Box3(); ids.forEach(i => m.elements.get(i).meshes.forEach(x => b.expandByObject(x))); fitBox(b);
+    }
+  };
+  return li;
+}
+function treeSearch(q){
+  const body = $('#treeBody'); if (!body) return;
+  if (!q){ renderLeft(); return; }
+  const ql = q.toLowerCase(); const res = [];
+  for (const m of models) for (const [id, e] of m.elements){
+    let l; try { l = ifcApi.GetLine(m.modelID, id); } catch { continue; }
+    const hay = [decodeIfcStr(val(l.Name)), val(l.GlobalId), val(l.Tag), val(l.ObjectType), catLabel(e.type), prettyIfcName(e.type)].join(' ').toLowerCase();
+    if (hay.includes(ql)){ res.push({ m, id, name: decodeIfcStr(val(l.Name)) || prettyIfcName(e.type), type: e.type }); if (res.length >= 300) break; }
+  }
+  body.innerHTML = res.length ? '<ul>' + res.map((r, i) => `<li><div class="node" data-r="${i}" data-k="${r.m.uid}:${r.id}"><span class="tw"></span><span>${esc(r.name)}</span> <span class="ty">${esc(prettyIfcName(r.type))}</span></div></li>`).join('') + '</ul>' + (res.length >= 300 ? '<div class="empty">Se muestran los primeros 300 resultados.</div>' : '')
+    : '<div class="empty">Sin resultados.</div>';
+  body.querySelectorAll('[data-r]').forEach(n => n.onclick = () => { const r = res[+n.dataset.r]; select({ m: r.m, id: r.id }); fitSelected(); });
+}
+
+/* ---------- section plane ---------- */
+const secPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+const secState = { on: false, axis: 'y', t: 0.6, flip: false, show: true };
+const secHelper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xf39c12, transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false }));
+const secEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: 0xf39c12 }));
+secHelper.add(secEdge); secHelper.visible = false; scene.add(secHelper);
+function updateSection(){
+  const box = new THREE.Box3(); models.forEach(m => m.visible && box.expandByObject(m.group));
+  if (box.isEmpty() || !secState.on){ renderer.clippingPlanes = []; secHelper.visible = false; $('#btnSection').classList.toggle('on', secState.on); return; }
+  const a = secState.axis, min = box.min[a], max = box.max[a], pad = (max - min) * 0.02;
+  const pos = min - pad + (max - min + 2 * pad) * secState.t;
+  const n = new THREE.Vector3(); n[a] = secState.flip ? 1 : -1;
+  secPlane.set(n, secState.flip ? -pos : pos);
+  renderer.clippingPlanes = [secPlane];
+  const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  secHelper.visible = secState.show; secHelper.position.copy(c); secHelper.position[a] = pos; secHelper.rotation.set(0, 0, 0);
+  if (a === 'y'){ secHelper.rotation.x = -Math.PI / 2; secHelper.scale.set(s.x * 1.1, s.z * 1.1, 1); }
+  else if (a === 'x'){ secHelper.rotation.y = Math.PI / 2; secHelper.scale.set(s.z * 1.1, s.y * 1.1, 1); }
+  else { secHelper.scale.set(s.x * 1.1, s.y * 1.1, 1); }
+  $('#btnSection').classList.add('on');
+}
+$('#secOn').onchange = e => { secState.on = e.target.checked; updateSection(); };
+$('#secAxis').onchange = e => { secState.axis = e.target.value; updateSection(); };
+$('#secPos').oninput = e => { secState.t = e.target.value / 1000; if (!secState.on){ secState.on = true; $('#secOn').checked = true; } updateSection(); };
+$('#secFlip').onchange = e => { secState.flip = e.target.checked; updateSection(); };
+$('#secShowPlane').onchange = e => { secState.show = e.target.checked; updateSection(); };
+
+/* ---------- popovers ---------- */
+function togglePop(pop, btn){
+  const open = !pop.classList.contains('show');
+  $$('.popover').forEach(p => p.classList.remove('show'));
+  if (open){ const r = btn.getBoundingClientRect(); pop.classList.add('show'); pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px'; }
+}
+$('#btnSection').onclick = e => { e.stopPropagation(); togglePop($('#popSection'), e.currentTarget); };
+$('#btnViews').onclick = e => { e.stopPropagation(); togglePop($('#popViews'), e.currentTarget); };
+$$('.popover').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+document.addEventListener('click', () => $$('.popover').forEach(p => p.classList.remove('show')));
+$$('[data-view]').forEach(b => b.onclick = () => { fitBox(visibleBox(), b.dataset.view); $('#popViews').classList.remove('show'); });
+
+/* ---------- modes ---------- */
+const MODE_HINT = { measure: 'Medir: haz clic en dos puntos del modelo · Esc para terminar', comment: 'Comentar: haz clic sobre el modelo donde quieras dejar el comentario · Esc para cancelar' };
+function setMode(m){
+  mode = m; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#modeHint').textContent = MODE_HINT[m] || ''; $('#modeHint').classList.toggle('show', !!MODE_HINT[m]);
+  renderer.domElement.style.cursor = m === 'select' ? '' : 'crosshair';
+  if (m !== 'measure' && measurePending){ scene.remove(measurePending.marker); measurePending = null; }
+}
+$$('[data-mode]').forEach(b => b.onclick = () => setMode(mode === b.dataset.mode && b.dataset.mode !== 'select' ? 'select' : b.dataset.mode));
+
+/* ---------- measurements ---------- */
+const measures = []; let measurePending = null;
+function dot(p, color = 0xd64545){ const s = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color, depthTest: false })); s.position.copy(p); s.renderOrder = 10;
+  const r = camera.position.distanceTo(p) * 0.006; s.scale.setScalar(r); return s; }
+function measureClick(p){
+  if (!measurePending){ const marker = dot(p); scene.add(marker); measurePending = { a: p.clone(), marker }; return; }
+  const a = measurePending.a, b = p.clone(); const grp = new THREE.Group();
+  grp.add(measurePending.marker);
+  grp.add(dot(b));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0xd64545, depthTest: false })); line.renderOrder = 10; grp.add(line);
+  const d = a.distanceTo(b), dv = b.clone().sub(a);
+  const lab = document.createElement('div'); lab.className = 'label3d'; lab.textContent = d.toFixed(3) + ' m';
+  const lo = new CSS2DObject(lab); lo.position.copy(a.clone().add(b).multiplyScalar(.5)); grp.add(lo);
+  scene.add(grp); measures.push({ grp, d, dx: Math.abs(dv.x), dy: Math.abs(dv.z), dz: Math.abs(dv.y) });
+  measurePending = null; if (tab === 'measures') renderMeasuresPanel();
+  toast(`Distancia: ${d.toFixed(3)} m (ΔZ ${Math.abs(dv.y).toFixed(3)} m)`);
+}
+function renderMeasuresPanel(){
+  const c = $('#leftCard');
+  let h = `<h2>Medidas <span class="badge">${measures.length}</span><span class="sp"></span></h2><div class="body">`;
+  if (!measures.length) h += '<div class="empty">Activa <b>Medir</b> en la barra superior y haz clic en dos puntos del modelo.</div>';
+  measures.forEach((m, i) => h += `<div class="row"><div class="name"><b>${m.d.toFixed(3)} m</b><div class="sub">ΔX ${m.dx.toFixed(3)} · ΔY ${m.dy.toFixed(3)} · ΔZ ${m.dz.toFixed(3)}</div></div><button class="icon-btn" data-del="${i}">${ICON.trash}</button></div>`);
+  h += '</div><div class="foot"><button class="btn" id="msClear">Borrar todas</button></div>';
+  c.innerHTML = h;
+  c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const m = measures.splice(+b.dataset.del, 1)[0]; disposeGroup(m.grp); renderMeasuresPanel(); });
+  $('#msClear').onclick = () => { measures.splice(0).forEach(m => disposeGroup(m.grp)); renderMeasuresPanel(); };
+}
+function disposeGroup(g){ g.traverse(o => { if (o.isCSS2DObject) o.element.remove(); }); scene.remove(g); }
+
+/* ---------- comments (stored in this browser) ---------- */
+let comments = store.get('ifcv-comments', []);
+let draft = null; let activeComment = null;
+const commentObjs = [];
+function saveComments(){ store.set('ifcv-comments', comments); }
+function modelComments(){ const names = models.map(m => m.name); return comments.filter(c => names.includes(c.model)); }
+function startComment(h){
+  let guid = '', ename = '';
+  try { const l = ifcApi.GetLine(h.m.modelID, h.id); guid = val(l.GlobalId); ename = decodeIfcStr(val(l.Name)) || prettyIfcName(h.m.elements.get(h.id).type); } catch {}
+  draft = { model: h.m.name, point: h.point.toArray(), guid, element: ename, cam: { p: camera.position.toArray(), t: controls.target.toArray() } };
+  tab = 'comments'; $('#left').classList.remove('hidden'); $$('#rail button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'comments'));
+  renderCommentsPanel(); renderComments3D(); setTimeout(() => $('#cText')?.focus(), 50);
+}
+function renderCommentsPanel(){
+  const c = $('#leftCard'); const list = modelComments();
+  let h = `<h2>Comentarios <span class="badge">${list.length}</span><span class="sp"></span></h2><div class="body">`;
+  if (draft) h += `<div class="cform"><div style="font-weight:600">Nuevo comentario</div><div class="sub" style="color:var(--muted);font-size:11px">${esc(draft.element)}</div>
+    <input id="cAuthor" placeholder="Tu nombre" value="${esc(store.get('ifcv-author', ''))}"><textarea id="cText" placeholder="Escribe el comentario…"></textarea>
+    <div style="display:flex;gap:6px"><button class="btn g" id="cSave">Guardar</button><button class="btn" id="cCancel">Cancelar</button></div></div>`;
+  if (!list.length && !draft) h += '<div class="empty">Activa <b>Comentar</b> y haz clic sobre el modelo para dejar una observación anclada a ese punto. Los comentarios se guardan en este navegador; usa <b>Exportar</b> para compartirlos.</div>';
+  list.forEach((cm, i) => h += `<div class="cmt" data-id="${cm.id}"><div class="h"><span class="n">${i + 1}</span><span class="a">${esc(cm.author || 'Anónimo')}</span><button class="icon-btn" data-del="${cm.id}" title="Eliminar">${ICON.trash}</button></div>
+    <div class="el">${esc(cm.element || '')}${models.length > 1 ? ' · ' + esc(cm.model) : ''}</div><div class="tx">${esc(cm.text)}</div></div>`);
+  h += '</div><div class="foot"><button class="btn" id="cExport">Exportar</button><button class="btn" id="cImport">Importar</button><input type="file" id="cImportFile" accept=".json" hidden></div>';
+  c.innerHTML = h;
+  if (draft){
+    $('#cSave').onclick = () => { const text = $('#cText').value.trim(); if (!text) return toast('Escribe un texto para el comentario');
+      const author = $('#cAuthor').value.trim(); store.set('ifcv-author', author);
+      comments.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), author, text, ...draft, created: new Date().toISOString() });
+      saveComments(); draft = null; setMode('select'); renderCommentsPanel(); renderComments3D(); };
+    $('#cCancel').onclick = () => { draft = null; renderCommentsPanel(); renderComments3D(); };
+  }
+  c.querySelectorAll('.cmt').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-del]')) return; focusComment(el.dataset.id); });
+  c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!b.dataset.armed){ b.dataset.armed = 1; b.style.color = 'var(--danger)'; b.title = 'Clic otra vez para eliminar'; toast('Haz clic otra vez en la papelera para eliminar'); return; } comments = comments.filter(x => x.id !== b.dataset.del); saveComments(); renderCommentsPanel(); renderComments3D(); });
+  $('#cExport').onclick = () => { const blob = new Blob([JSON.stringify(modelComments(), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'comentarios-bim.json'; a.click(); };
+  $('#cImport').onclick = () => $('#cImportFile').click();
+  $('#cImportFile').onchange = async e => { try { const arr = JSON.parse(await e.target.files[0].text()); const ids = new Set(comments.map(c => c.id)); arr.forEach(c => { if (c && c.id && !ids.has(c.id)) comments.push(c); }); saveComments(); renderCommentsPanel(); renderComments3D(); toast(arr.length + ' comentarios importados'); } catch { toast('Archivo de comentarios no válido'); } };
+}
+function renderComments3D(){
+  commentObjs.splice(0).forEach(o => { o.element.remove(); scene.remove(o); });
+  const list = modelComments();
+  const add = (cm, label, cls) => { const el = document.createElement('div'); el.className = 'pin ' + cls; el.innerHTML = `<span>${label}</span>`; el.title = cm.text || 'Nuevo';
+    if (cm.id) el.onclick = () => { focusComment(cm.id); }; const o = new CSS2DObject(el); o.position.fromArray(cm.point); o.center.set(0, 1); scene.add(o); commentObjs.push(o); };
+  list.forEach((cm, i) => add(cm, i + 1, cm.id === activeComment ? 'active' : ''));
+  if (draft) add(draft, '+', 'active');
+}
+function focusComment(id){
+  const cm = comments.find(c => c.id === id); if (!cm) return; activeComment = id;
+  flyTo(new THREE.Vector3().fromArray(cm.cam.p), new THREE.Vector3().fromArray(cm.cam.t));
+  const m = models.find(x => x.name === cm.model);
+  if (m && cm.guid){ for (const [eid] of m.elements){ try { if (val(ifcApi.GetLine(m.modelID, eid).GlobalId) === cm.guid){ select({ m, id: eid }); break; } } catch {} } }
+  renderComments3D();
+  if (tab === 'comments') $$('.cmt').forEach(el => el.style.background = el.dataset.id === id ? '#eef6ff' : '');
+}
+
+/* ---------- toolbar actions ---------- */
+$('#btnLoad').onclick = $('#btnLoad2').onclick = () => $('#fileInput').click();
+$('#fileInput').onchange = e => { loadFiles([...e.target.files]); e.target.value = ''; };
+$('#btnFit').onclick = () => selected ? fitSelected() : fitAll();
+$('#btnIsolate').onclick = () => { if (!selected) return toast('Selecciona un elemento para aislarlo'); isolated = new Set([keyOf(selected.m, selected.id)]); refreshVisibility(); fitSelected(); };
+$('#btnHide').onclick = () => { if (!selected) return toast('Selecciona un elemento para ocultarlo'); hidden.add(keyOf(selected.m, selected.id)); select(null); };
+$('#btnShowAll').onclick = () => { hidden.clear(); isolated = null; storeyOff.clear(); catOff.clear(); catOff.add('IFCSPACE'); catOff.add('IFCOPENINGELEMENT'); models.forEach(m => m.visible = true); refreshVisibility(); renderLeft(); };
+$('#btnXray').onclick = () => { xray = !xray; refreshVisibility(); };
+$('#btnShot').onclick = () => { renderer.render(scene, camera); const a = document.createElement('a'); a.href = renderer.domElement.toDataURL('image/png'); a.download = (models[0]?.name.replace(/\.ifc$/i, '') || 'captura') + '.png'; a.click(); };
+$('#btnProps').onclick = $('#closeProps').onclick = () => { $('#right').classList.toggle('hidden'); $('#btnProps').classList.toggle('on', !$('#right').classList.contains('hidden')); };
+$('#btnProps').classList.add('on');
+$('#btnShare').onclick = async () => {
+  const urls = models.filter(m => m.url).map(m => m.url);
+  const u = new URL(location.href); u.search = ''; u.hash = '';
+  if (urls.length) u.searchParams.set('model', urls.join(','));
+  u.hash = 'cam=' + [...camera.position.toArray(), ...controls.target.toArray()].map(x => x.toFixed(2)).join(',');
+  try { await navigator.clipboard.writeText(u.href); toast(urls.length ? 'Enlace copiado: abre los mismos modelos con esta vista' : 'Enlace copiado. Ojo: los archivos abiertos desde tu equipo no viajan en el enlace; publícalos en /models para compartirlos.', 4500); }
+  catch { toast(u.href, 8000); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea,select')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape'){ if (mode !== 'select') setMode('select'); else select(null); if (draft){ draft = null; renderCommentsPanel(); renderComments3D(); } }
+  else if (k === 'f') $('#btnFit').click();
+  else if (k === 'h') $('#btnHide').click();
+  else if (k === 'i') $('#btnIsolate').click();
+  else if (k === 'a') $('#btnShowAll').click();
+  else if (k === 'x') $('#btnXray').click();
+  else if (k === 'm') setMode(mode === 'measure' ? 'select' : 'measure');
+  else if (k === 'c') setMode(mode === 'comment' ? 'select' : 'comment');
+  else if (k === 's') setMode('select');
+});
+
+/* ---------- drag & drop ---------- */
+let dragN = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('#drop').classList.add('show'); });
+window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragN <= 0){ dragN = 0; $('#drop').classList.remove('show'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('show'); loadFiles([...e.dataTransfer.files]); });
+
+/* ---------- start ---------- */
+renderLeft();
+initIfc().catch(e => toast('No se pudo iniciar el motor IFC: ' + e.message, 6000));
+loadRepoManifest();
+(async () => {
+  const q = new URLSearchParams(location.search).get('model');
+  if (q) for (const u of q.split(',').filter(Boolean)) await loadFromUrl(new URL(u, location.href).href);
+  const cam = /cam=([^&]+)/.exec(location.hash);
+  if (cam){ const v = cam[1].split(',').map(Number); if (v.length === 6 && v.every(isFinite)){ camera.position.set(v[0], v[1], v[2]); controls.target.set(v[3], v[4], v[5]); } }
+})();
+</script>
+</body>
+</html>
