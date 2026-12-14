@@ -131,6 +131,17 @@ header .hbtn:hover{background:rgba(255,255,255,.28)}
 .modal .mlist{border:1px solid var(--line);border-radius:8px}
 .modal .mlist .row:last-child{border-bottom:0}
 .tb.cloud.saved{color:#3f6d0f}
+.swatch-btn{width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5dc;padding:0;flex:none;cursor:pointer;margin:0 3px}
+.swatch-btn.orig{background:conic-gradient(#d9534f 0 25%,#f0ad4e 0 50%,#5cb85c 0 75%,#5bc0de 0)}
+.swatch-btn:hover{box-shadow:0 0 0 2px var(--accent)}
+#popColor{width:232px}
+#popColor .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+#popColor .pal button{aspect-ratio:1;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5dc;padding:0;cursor:pointer}
+#popColor .pal button.cur{box-shadow:0 0 0 2px var(--text)}
+#popColor .ttl{font-weight:600}
+#popColor .cus{display:flex;align-items:center;gap:8px;margin-top:6px}
+#popColor input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:#fff;cursor:pointer}
+#popColor label{display:flex;align-items:center;gap:6px;margin-top:8px}
 @media (max-width: 900px){
   :root{--left:240px;--right:250px}
 }
@@ -201,6 +212,14 @@ header .hbtn:hover{background:rgba(255,255,255,.28)}
   <button class="btn" style="width:100%;margin:3px 0" data-view="back">Posterior</button>
   <button class="btn" style="width:100%;margin:3px 0" data-view="left">Lateral izquierda</button>
   <button class="btn" style="width:100%;margin:3px 0" data-view="right">Lateral derecha</button>
+</div>
+
+<div class="popover" id="popColor">
+  <div class="ttl" id="pcTitle">Color del modelo</div>
+  <div class="pal" id="pcPal"></div>
+  <div class="cus">Personalizado <input type="color" id="pcCustom" value="#1f8ee6"></div>
+  <label><input type="range" id="pcOpacity" min="15" max="100" value="100" style="flex:1"> <span id="pcOpVal" style="width:38px;text-align:right">100%</span></label>
+  <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="pcReset" style="flex:1">Colores originales</button></div>
 </div>
 
 <div class="layout">
@@ -358,7 +377,8 @@ async function loadIfcBuffer(buf, name, url = null){
     showOverlay(true, `Generando geometría de ${name}…`); await nextFrame();
     const uid = uidSeq++;
     const group = new THREE.Group(); group.name = name;
-    const m = { uid, modelID, name, url, bytes: url ? null : buf, group, elements: new Map(), storeys: [], tree: null, visible: true, schema: ifcApi.GetModelSchema(modelID) };
+    const m = { uid, modelID, name, url, bytes: url ? null : buf, group, elements: new Map(), storeys: [], tree: null, visible: true, schema: ifcApi.GetModelSchema(modelID), color: null, opacity: 1, mats: null };
+    { const c = store.get('ifcv-colors', {})[name]; if (c) setModelColor(m, c.color, c.opacity, false); }
 
     const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), mat4 = new THREE.Matrix4(), nmat = new THREE.Matrix3();
     ifcApi.StreamAllMeshes(modelID, (flat) => {
@@ -483,7 +503,7 @@ function refreshVisibility(){
       const isSel = selected && selected.m === m && selected.id === id;
       for (const mesh of e.meshes){
         mesh.visible = xray ? m.visible : vis;
-        mesh.material = isSel ? matSelect : (xray ? matGhost : mesh.userData.baseMat);
+        mesh.material = isSel ? matSelect : (xray ? matGhost : (m.mats ? (mesh.userData.baseMat === matOpaque ? m.mats.o : m.mats.t) : mesh.userData.baseMat));
       }
     }
   }
@@ -647,7 +667,7 @@ function renderLeft(){
     models.forEach((m, i) => {
       h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)}">${esc(m.name)}<div class="sub">${m.url ? '☁ En la nube · ' : 'Solo en este equipo · '}${esc(m.schema)} · ${m.elements.size.toLocaleString('es-CL')} elementos · ${m.storeys.length} niveles</div></div>
         <button class="icon-btn" data-act="vis" title="Mostrar/ocultar">${m.visible ? ICON.eye : ICON.eyeOff}</button>
-        <button class="icon-btn" data-act="fit" title="Encuadrar">${ICON.focus}</button>
+        <button class="swatch-btn ${m.color ? '' : 'orig'}" data-act="color" title="Color del modelo" style="${m.color ? 'background:' + m.color : ''}"></button>
         <button class="icon-btn" data-act="del" title="Quitar">${ICON.trash}</button></div>`;
     });
     if (repoModels && repoModels.length){ /* modelos guardados en la nube */
@@ -660,7 +680,9 @@ function renderLeft(){
     c.innerHTML = h;
     c.querySelectorAll('.row[data-i]').forEach(r => { const m = models[+r.dataset.i];
       r.querySelector('[data-act=vis]').onclick = () => { m.visible = !m.visible; refreshVisibility(); renderLeft(); };
-      r.querySelector('[data-act=fit]').onclick = () => fitBox(new THREE.Box3().setFromObject(m.group));
+      r.querySelector('[data-act=color]').onclick = e => { e.stopPropagation(); openColorPop(m, e.currentTarget); };
+      r.querySelector('.name').style.cursor = 'pointer'; r.querySelector('.name').title = m.name + ' · clic para encuadrar';
+      r.querySelector('.name').onclick = () => fitBox(new THREE.Box3().setFromObject(m.group));
       r.querySelector('[data-act=del]').onclick = () => removeModel(m);
     });
     c.querySelectorAll('[data-repo]').forEach(b => b.onclick = () => loadFromUrl(new URL('models/' + repoModels[+b.dataset.repo].file, location.href).href));
@@ -747,6 +769,44 @@ function treeSearch(q){
     : '<div class="empty">Sin resultados.</div>';
   body.querySelectorAll('[data-r]').forEach(n => n.onclick = () => { const r = res[+n.dataset.r]; select({ m: r.m, id: r.id }); fitSelected(); });
 }
+
+/* ---------- model colors ---------- */
+const PALETTE = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#2c5fa8','#9b59b6','#e84393','#8d6e63','#95a5a6','#34495e'];
+function setModelColor(m, color, opacity = 1, persist = true){
+  if (m.mats){ m.mats.o.dispose(); m.mats.t.dispose(); m.mats = null; }
+  m.color = color || null; m.opacity = color ? opacity : 1;
+  if (color){
+    const tr = opacity < 0.999;
+    m.mats = {
+      o: new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, transparent: tr, opacity, depthWrite: !tr, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+      t: new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: Math.min(opacity, .4), depthWrite: false })
+    };
+  }
+  if (persist){
+    const all = store.get('ifcv-colors', {});
+    if (color) all[m.name] = { color, opacity }; else delete all[m.name];
+    store.set('ifcv-colors', all);
+    refreshVisibility(); if (tab === 'models') renderLeft();
+  }
+}
+let colorTarget = null;
+function openColorPop(m, btn){
+  const pop = $('#popColor'); colorTarget = m;
+  $('#pcTitle').textContent = 'Color · ' + m.name;
+  $('#pcPal').innerHTML = PALETTE.map(c => `<button data-c="${c}" class="${m.color === c ? 'cur' : ''}" style="background:${c}" title="${c}"></button>`).join('');
+  $('#pcPal').querySelectorAll('button').forEach(b => b.onclick = () => { setModelColor(m, b.dataset.c, m.color ? m.opacity : 1); openColorPop(m, btn); });
+  $('#pcCustom').value = m.color || '#1f8ee6';
+  $('#pcOpacity').value = Math.round((m.color ? m.opacity : 1) * 100); $('#pcOpVal').textContent = $('#pcOpacity').value + '%';
+  $('#pcOpacity').disabled = !m.color;
+  $$('.popover').forEach(p => p !== pop && p.classList.remove('show'));
+  pop.classList.add('show');
+  const r = btn.getBoundingClientRect();
+  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
+}
+$('#pcCustom').oninput = e => { if (colorTarget) setModelColor(colorTarget, e.target.value, colorTarget.color ? colorTarget.opacity : 1); $('#pcOpacity').disabled = false; };
+$('#pcOpacity').oninput = e => { $('#pcOpVal').textContent = e.target.value + '%'; if (colorTarget && colorTarget.color) setModelColor(colorTarget, colorTarget.color, e.target.value / 100); };
+$('#pcReset').onclick = () => { if (colorTarget){ setModelColor(colorTarget, null); $('#popColor').classList.remove('show'); } };
 
 /* ---------- section plane ---------- */
 const secPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
