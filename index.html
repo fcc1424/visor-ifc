@@ -120,6 +120,68 @@ header .hbtn:hover{background:var(--brick-blue);color:#fff}
 .search{margin:8px 12px;display:flex}
 .search input{flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .chk{accent-color:var(--green)}
+/* ---- herramientas estilo BIM 360 ---- */
+.seg{display:flex;border-bottom:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;padding:10px 0;color:var(--muted);font-weight:700;border-bottom:2px solid transparent}
+.seg button.on{color:var(--green);border-bottom-color:var(--green)}
+.fbar{display:flex;gap:14px;padding:8px 14px;border-bottom:1px solid var(--line);align-items:center}
+.fbar select{border:0;background:none;color:var(--green);font-weight:700;cursor:pointer;padding:2px 0;max-width:50%}
+.boxempty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:50px 20px;color:#8796a2;text-align:center;font-size:15px}
+.item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #f1f2f4;cursor:pointer;align-items:flex-start}
+.item:hover{background:#f7f9fb}
+.item.on{background:var(--tint)}
+.item .thumb{width:72px;height:46px;border-radius:4px;background:#eef1f4 center/cover no-repeat;flex:none;border:1px solid var(--line)}
+.item .tt{font-weight:700}
+.item .sb{color:var(--muted);font-size:12px;margin-top:2px}
+.item .grow{flex:1;min-width:0}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.st-abierta{background:#e67e22}.st-curso{background:#2876a2}.st-respondida{background:#8e44ad}.st-cerrada{background:#7f8c8d}
+.pin.st-abierta{background:#e67e22}.pin.st-curso{background:#2876a2}.pin.st-respondida{background:#8e44ad}.pin.st-cerrada{background:#7f8c8d}
+.overdue{color:var(--danger);font-weight:700}
+.bigbtn{width:100%;background:var(--green);color:#fff;border:0;border-radius:6px;padding:10px;font-weight:700}
+.bigbtn:hover{background:var(--green-d)}
+.form{padding:12px 14px;border-bottom:1px solid var(--line);background:#f7fbfd;display:flex;flex-direction:column;gap:6px}
+.form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;background:#fff}
+.form textarea{min-height:60px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f1f2f4;cursor:pointer}
+.vrow:hover{background:#f7f9fb}
+.vrow.on{background:var(--tint)}
+.tag{border:1px solid var(--green);color:var(--green);border-radius:4px;font-size:10px;font-weight:700;padding:1px 6px}
+#mkLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#mkLayer.draw{pointer-events:auto;cursor:crosshair}
+.mkbar{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none;flex-direction:column;gap:2px;padding:6px;z-index:4}
+.mkbar.show{display:flex}
+.mkbar button{width:36px;height:34px;border:0;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.mkbar button:hover{background:#f0f3f6}
+.mkbar button.on{background:var(--tint);color:var(--green-d)}
+.mkbar button svg{width:18px;height:18px}
+.mkbar .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5dc;margin:4px auto;cursor:pointer;padding:0}
+.mkbar .sw.on{box-shadow:0 0 0 2px var(--text)}
+.mkbar hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.mkbar .ok{background:var(--green);color:#fff}.mkbar .ok:hover{background:var(--green-d)}
+#mkText{position:absolute;z-index:5;display:none;border:1px dashed var(--green);background:rgba(255,255,255,.9);padding:4px 6px;font:700 16px Lato,sans-serif;min-width:120px}
+.navbar{position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:4;align-items:stretch}
+.nb-grp{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);overflow:hidden}
+.nb-grp.dark{background:rgba(60,60,60,.85)}
+.nb{border:0;background:none;width:40px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.nb:hover{background:#eef2f5}
+.nb.on{color:var(--green)}
+.nb-grp.dark .nb{color:#fff}.nb-grp.dark .nb:hover{background:rgba(255,255,255,.14)}
+.nb svg{width:19px;height:19px}
+#popModels{width:360px;max-height:65vh;overflow:auto;padding:0}
+#popModels .ph{padding:10px 14px 6px;font-weight:700;color:var(--muted);font-size:12px;text-transform:none}
+#popModels .row.cur{background:var(--tint)}
+#popSettings{width:270px}
+#popSettings .ttl{font-weight:700;margin-bottom:6px}
+#popSettings .sws{display:flex;gap:8px;margin:6px 0 10px}
+#popSettings .sws button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5dc;cursor:pointer;padding:0}
+#popSettings .sws button.on{box-shadow:0 0 0 2px var(--text)}
+#popSettings select{flex:1;border:1px solid var(--line);border-radius:6px;padding:4px}
+.planchip{position:absolute;left:12px;top:10px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);padding:6px 8px 6px 12px;display:none;align-items:center;gap:10px;z-index:4}
+.planchip.show{display:flex}
+.hint{bottom:56px}
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal-bg.show{display:flex}
 .modal{background:#fff;border-radius:12px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -183,7 +245,7 @@ header .hbtn:hover{background:var(--brick-blue);color:#fff}
   <div class="sep"></div>
   <button class="tb on" data-mode="select" title="Seleccionar (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-2 6z"/></svg>Seleccionar</button>
   <button class="tb" data-mode="measure" title="Medir distancia (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Medir</button>
-  <button class="tb" data-mode="comment" title="Agregar comentario (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Comentar</button>
+  <button class="tb" data-mode="comment" title="Crear incidencia (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>Incidencia</button>
   <div class="sep"></div>
   <button class="tb" id="btnSection" title="Plano de corte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Corte</button>
   <button class="tb" id="btnViews" title="Vistas predefinidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Vistas</button>
@@ -229,14 +291,26 @@ header .hbtn:hover{background:var(--brick-blue);color:#fff}
   <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="pcReset" style="flex:1">Colores originales</button></div>
 </div>
 
+<div class="popover" id="popModels"><div id="pmBody"></div></div>
+<div class="popover" id="popSettings">
+  <div class="ttl">Configuración</div>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0">Fondo <select id="stBg"><option value="grad">Degradado claro</option><option value="white">Blanco</option><option value="dark">Gris oscuro</option></select></label>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="chk" id="stGrid" checked> Mostrar cuadrícula</label>
+  <div style="margin-top:8px">Color de selección</div>
+  <div class="sws" id="stSel"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0">Decimales en medidas <select id="stDec"><option value="2">2 (cm)</option><option value="3">3 (mm)</option></select></label>
+  <button class="btn" id="stClearMeasures" style="width:100%;margin-top:6px">Borrar medidas</button>
+</div>
+<div class="modal-bg" id="dlg"><div class="modal"><h3 id="dlgTitle"></h3><div class="mb" id="dlgBody"></div><div class="mf"><button class="btn" id="dlgCancel">Cancelar</button><button class="btn g" id="dlgOk">Aceptar</button></div></div></div>
+
 <div class="layout">
   <nav class="rail" id="rail">
-    <button data-tab="models" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Modelos</button>
-    <button data-tab="levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Niveles</button>
-    <button data-tab="tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v4H4zM14 10h6v4h-6zM14 17h6v4h-6zM7 8v11h7M7 12h7"/></svg>Árbol</button>
-    <button data-tab="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Categorías</button>
-    <button data-tab="comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Comentarios</button>
-    <button data-tab="measures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17L17 3l4 4L7 21z"/></svg>Medidas</button>
+    <button data-tab="markups" class="on" title="Marcas de revisión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.97"/><path d="m12 20 1-3 6-6 2 2-6 6z"/></svg>Marcas</button>
+    <button data-tab="issues" title="Incidencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>Incidencias</button>
+    <button data-tab="sheets" title="Planos y vistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="13" height="16" rx="1"/><path d="M7 7h7M7 10h7M7 13h7M20 7v14H8"/></svg>Planos y vistas</button>
+    <button data-tab="history" title="Historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial</button>
+    <button data-tab="phases" title="Fases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5v15h16M4 9h4v4h4v4h8"/></svg>Fases</button>
+    <button data-tab="levels" title="Niveles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Niveles</button>
   </nav>
 
   <aside class="left" id="left">
@@ -249,7 +323,43 @@ header .hbtn:hover{background:var(--brick-blue);color:#fff}
       <svg width="64" height="64" viewBox="0 0 32 32"><path d="M8 22V12l8-5 8 5v10l-8 4z" fill="none" stroke="#9aa5b1" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 12l8 5 8-5M16 17v9" fill="none" stroke="#9aa5b1" stroke-width="1.6"/></svg>
       <div class="big">Arrastra un archivo .ifc aquí</div>
       <div>o usa el botón para abrirlo desde tu equipo. El archivo se procesa en tu navegador y no se sube a ningún servidor.</div>
-      <button class="btn g" id="btnLoad2">Cargar IFC</button>
+      <div style="display:flex;gap:8px;pointer-events:auto"><button class="btn g" id="btnLoad2">Cargar IFC</button><button class="btn" id="btnCloud2">Abrir modelo de la nube</button></div>
+    </div>
+    <svg id="mkLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+    <input id="mkText" placeholder="Escribe y pulsa Enter">
+    <div class="mkbar" id="mkBar">
+      <button data-mk="arrow" class="on" title="Flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M10 5h9v9"/></svg></button>
+      <button data-mk="rect" title="Rectángulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12"/></svg></button>
+      <button data-mk="cloud" title="Nube de revisión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a2 2 0 0 1 4-1 2 2 0 0 1 4 0 2 2 0 0 1 4 1 2 2 0 0 1 0 4 2 2 0 0 1 0 4 2 2 0 0 1-4 1 2 2 0 0 1-4 0 2 2 0 0 1-4-1 2 2 0 0 1 0-4 2 2 0 0 1 0-4z"/></svg></button>
+      <button data-mk="ellipse" title="Círculo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg></button>
+      <button data-mk="pen" title="Mano alzada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-6 5 2 8-3s4-8 7-6 1 6 3 7"/></svg></button>
+      <button data-mk="text" title="Texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14M12 6v13"/></svg></button>
+      <hr>
+      <button class="sw on" data-mkc="#e53935" style="background:#e53935" title="Rojo"></button>
+      <button class="sw" data-mkc="#f39c12" style="background:#f39c12" title="Amarillo"></button>
+      <button class="sw" data-mkc="#2876a2" style="background:#2876a2" title="Azul"></button>
+      <button class="sw" data-mkc="#27ae60" style="background:#27ae60" title="Verde"></button>
+      <button class="sw" data-mkc="#222222" style="background:#222" title="Negro"></button>
+      <hr>
+      <button id="mkWidth" title="Grosor de línea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16" stroke-width="1"/><path d="M4 12h16" stroke-width="2.5"/><path d="M4 18h16" stroke-width="4.5"/></svg></button>
+      <button id="mkUndo" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <hr>
+      <button class="ok" id="mkSave" title="Guardar marca de revisión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg></button>
+      <button id="mkCancel" title="Cancelar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="planchip" id="planChip"><span>Vista en planta · <b id="planName"></b></span><button class="btn" id="planExit">Volver a 3D</button></div>
+    <div class="navbar" id="navbar">
+      <div class="nb-grp">
+        <button class="nb" id="nbExplorer" title="Explorador del modelo (árbol y categorías)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></svg></button>
+        <button class="nb on" id="nbProps" title="Propiedades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="1"/><circle cx="12" cy="9" r="2.5"/><path d="M8 15h8M8 18h8"/></svg></button>
+        <button class="nb" id="nbSettings" title="Configuración"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1l.3 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+        <button class="nb" id="nbFull" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3zm2 2v14h14V5zm6 2h6v6l-2.2-2.2-4.6 4.6-1.6-1.6 4.6-4.6z"/></svg></button>
+      </div>
+      <div class="nb-grp dark">
+        <button class="nb" id="nbPrev" title="Modelo anterior en la nube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="nb" id="nbModels" title="Cambiar de modelo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg></button>
+        <button class="nb" id="nbNext" title="Modelo siguiente en la nube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
     </div>
     <div class="modehint" id="modeHint"></div>
     <div class="hint">Orbitar: clic izq. · Desplazar: clic der. · Zoom: rueda · Doble clic: centrar elemento</div>
@@ -291,6 +401,8 @@ const ICON = {
   eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.4M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
   focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
   file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex:none;color:#2b739f"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>',
 };
 function toast(msg, ms = 2200){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), ms); }
@@ -366,6 +478,8 @@ let isolated = null;              // Set of keys or null
 const storeyOff = new Set();      // "uid:storeyId"
 const catOff = new Set(['IFCSPACE', 'IFCOPENINGELEMENT']);
 let xray = false;
+let phaseFilter = null;            // nombre de fase activa o null
+const phaseCache = new Map();      // uid -> Map(fase -> Set(ids))
 let mode = 'select';
 
 async function initIfc(){
@@ -452,8 +566,9 @@ async function loadIfcBuffer(buf, name, url = null){
     scene.add(group); models.push(m);
     refreshVisibility(); updateGrid(); fitAll(false);
     $('#welcome').style.display = 'none';
-    updateTitle(); renderLeft(); renderComments3D(); updateSaveBtn();
+    updateTitle(); renderLeft(); renderComments3D(); updateSaveBtn(); renderModelMenu();
     toast(`${name}: ${m.elements.size.toLocaleString('es-CL')} elementos cargados`);
+    return m;
   } catch (e){
     console.error(e); toast('No se pudo leer el archivo IFC: ' + (e.message || e), 5000);
   } finally { showOverlay(false); }
@@ -483,11 +598,12 @@ function removeModel(m){
   models.splice(models.indexOf(m), 1);
   for (const k of [...hidden]) if (k.startsWith(m.uid + ':')) hidden.delete(k);
   if (!models.length){ baseCoord = null; $('#welcome').style.display = ''; }
-  updateTitle(); renderLeft(); renderComments3D(); updateGrid(); updateSaveBtn();
+  phaseCache.delete(m.uid);
+  updateTitle(); renderLeft(); renderComments3D(); updateGrid(); updateSaveBtn(); renderModelMenu();
 }
 
 function updateTitle(){
-  $('#hdrTitle').textContent = models.length ? (models.length === 1 ? models[0].name : `${models.length} modelos federados`) : 'Sin modelos cargados';
+  $('#hdrTitle').textContent = models.length ? (models.length === 1 ? models[0].name + (models[0].versionLabel ? ' · ' + models[0].versionLabel : '') : `${models.length} modelos federados`) : 'Sin modelos cargados';
   document.title = models.length ? models.map(m => m.name).join(', ') + ' · Visor BIM Brick' : 'Visor BIM · Brick';
 }
 
@@ -500,6 +616,7 @@ function elemVisible(m, id, e){
   if (isolated) return isolated.has(k);
   if (catOff.has(e.type)) return false;
   if (e.storey != null && storeyOff.has(m.uid + ':' + e.storey)) return false;
+  if (phaseFilter){ const pm = phaseCache.get(m.uid); if (pm && pm.size && !(pm.get(phaseFilter)?.has(id))) return false; }
   return true;
 }
 function refreshVisibility(){
@@ -530,7 +647,7 @@ function updateGrid(){
   else { const s = box.getSize(new THREE.Vector3()); const size = Math.ceil(Math.max(s.x, s.z) * 1.6 / 10) * 10 || 10;
     grid = new THREE.GridHelper(size, Math.min(100, Math.max(10, Math.round(size / 2))), 0xb8c0c9, 0xd6dbe1);
     const c = box.getCenter(new THREE.Vector3()); grid.position.set(c.x, box.min.y - 0.01, c.z); }
-  grid.material.transparent = true; grid.material.opacity = .6; scene.add(grid);
+  grid.material.transparent = true; grid.material.opacity = .6; grid.visible = settings.grid; scene.add(grid);
   updateSection();
 }
 
@@ -653,84 +770,66 @@ function prettyIfcName(t){ if (!t) return ''; t = String(t).toUpperCase(); const
   const b = t.replace(/^IFC/, ''); return 'Ifc' + (map[b] || (b.charAt(0) + b.slice(1).toLowerCase())); }
 
 /* ---------- left panel ---------- */
-let tab = 'models';
+let tab = 'markups';
 $$('#rail button').forEach(b => b.addEventListener('click', () => {
   if (tab === b.dataset.tab && !$('#left').classList.contains('hidden')){ $('#left').classList.add('hidden'); b.classList.remove('on'); return; }
-  tab = b.dataset.tab; $('#left').classList.remove('hidden');
+  tab = b.dataset.tab; $('#left').classList.remove('hidden'); $('#nbExplorer').classList.remove('on');
   $$('#rail button').forEach(x => x.classList.toggle('on', x === b)); renderLeft();
 }));
 
 let repoModels = null;
 async function loadRepoManifest(){
   try { const r = await fetch('models/models.json', { cache: 'no-store' }); if (r.ok) repoModels = await r.json(); } catch {}
-  if (tab === 'models') renderLeft();
+  renderModelMenu();
 }
 
 function renderLeft(){
   const c = $('#leftCard');
-  if (tab === 'models'){
-    let h = `<h2>Archivos BIM <span class="badge">${models.length}</span><span class="sp"></span></h2><div class="body">`;
-    if (!models.length) h += '<div class="empty">Aún no hay modelos cargados. Usa <b>Cargar IFC</b> o arrastra archivos al visor. Puedes cargar varios modelos (arquitectura, estructura, MEP) y se mostrarán federados.</div>';
-    models.forEach((m, i) => {
-      h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)}">${esc(m.name)}<div class="sub">${m.url ? '☁ En la nube · ' : 'Solo en este equipo · '}${esc(m.schema)} · ${m.elements.size.toLocaleString('es-CL')} elementos · ${m.storeys.length} niveles</div></div>
-        <button class="icon-btn" data-act="vis" title="Mostrar/ocultar">${m.visible ? ICON.eye : ICON.eyeOff}</button>
-        <button class="swatch-btn ${m.color ? '' : 'orig'}" data-act="color" title="Color del modelo" style="${m.color ? 'background:' + m.color : ''}"></button>
-        <button class="icon-btn" data-act="del" title="Quitar">${ICON.trash}</button></div>`;
-    });
-    if (repoModels && repoModels.length){ /* modelos guardados en la nube */
-      h += '<div style="padding:12px 14px 4px;font-weight:600;color:var(--muted)">Modelos en la nube</div>';
-      repoModels.forEach((r, i) => { const loaded = models.some(m => m.url && decodeURIComponent(m.url).endsWith('/' + r.file));
-        h += `<div class="row">${ICON.file}<div class="name">${esc(r.name || r.file)}<div class="sub">${esc(r.description || r.file)}</div></div><button class="btn" data-repo="${i}" ${loaded ? 'disabled' : ''}>${loaded ? 'Cargado' : 'Abrir'}</button></div>`; });
-    }
-    h += '<div id="urlBox" style="display:none;padding:10px 14px"><div class="sub" style="color:var(--muted);font-size:11px;margin-bottom:4px">URL pública del .ifc (debe permitir CORS)</div><div style="display:flex;gap:6px"><input id="urlIn" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px" placeholder="https://…/modelo.ifc"><button class="btn g" id="urlGo">Abrir</button></div></div>';
-    h += '</div><div class="foot"><button class="btn g" id="lpLoad">Cargar IFC</button><button class="btn" id="lpUrl">Abrir desde URL</button></div>';
-    c.innerHTML = h;
-    c.querySelectorAll('.row[data-i]').forEach(r => { const m = models[+r.dataset.i];
-      r.querySelector('[data-act=vis]').onclick = () => { m.visible = !m.visible; refreshVisibility(); renderLeft(); };
-      r.querySelector('[data-act=color]').onclick = e => { e.stopPropagation(); openColorPop(m, e.currentTarget); };
-      r.querySelector('.name').style.cursor = 'pointer'; r.querySelector('.name').title = m.name + ' · clic para encuadrar';
-      r.querySelector('.name').onclick = () => fitBox(new THREE.Box3().setFromObject(m.group));
-      r.querySelector('[data-act=del]').onclick = () => removeModel(m);
-    });
-    c.querySelectorAll('[data-repo]').forEach(b => b.onclick = () => loadFromUrl(new URL('models/' + repoModels[+b.dataset.repo].file, location.href).href));
-    $('#lpLoad').onclick = () => $('#fileInput').click();
-    $('#lpUrl').onclick = () => { $('#urlBox').style.display = ''; $('#urlIn').focus(); };
-    $('#urlGo').onclick = () => { const u = $('#urlIn').value.trim(); if (u) loadFromUrl(u); };
-    $('#urlIn').onkeydown = e => { if (e.key === 'Enter') $('#urlGo').click(); };
-  }
+  if (tab === 'markups') renderMarkupsPanel();
+  else if (tab === 'issues') renderCommentsPanel();
+  else if (tab === 'sheets') renderSheetsPanel();
+  else if (tab === 'history') renderHistoryPanel();
+  else if (tab === 'phases') renderPhasesPanel();
   else if (tab === 'levels'){
     const total = models.reduce((a, m) => a + m.storeys.length, 0);
     let h = `<h2>Niveles <span class="badge">${total}</span><span class="sp"></span></h2><div class="body">`;
+    if (total) h += '<div class="empty" style="padding:8px 14px;font-size:12px">Haz clic en un nivel para ver solo ese nivel; vuelve a hacer clic para ver todos.</div>';
     if (!total) h += '<div class="empty">No hay niveles (IfcBuildingStorey) en los modelos cargados.</div>';
     for (const m of models){
       if (models.length > 1 && m.storeys.length) h += `<div style="padding:10px 14px 4px;font-weight:600;color:var(--muted)">${esc(m.name)}</div>`;
       for (const s of m.storeys){ const k = m.uid + ':' + s.id;
-        h += `<div class="row"><input type="checkbox" class="chk" data-k="${k}" ${storeyOff.has(k) ? '' : 'checked'}><div class="name">${esc(decodeIfcStr(s.name))}<div class="sub">${s.elev != null ? 'Cota ' + fmtVal(s.elev) + ' · ' : ''}${s.ids.length} elementos</div></div>
-          <button class="btn" data-solo="${k}" title="Mostrar solo este nivel">Solo</button></div>`; }
+        const only = activeLevel === k;
+        h += `<div class="row ${only ? 'cur' : ''}" style="${only ? 'background:var(--tint)' : ''}"><input type="checkbox" class="chk" data-k="${k}" ${storeyOff.has(k) ? '' : 'checked'} title="Mostrar u ocultar"><div class="name" data-solo="${k}" style="cursor:pointer" title="Ver solo este nivel">${esc(decodeIfcStr(s.name))}<div class="sub">${s.elev != null ? 'Cota ' + fmtVal(s.elev) + ' · ' : ''}${s.ids.length} elementos</div></div>
+          <button class="btn" data-plan="${k}" title="Abrir la planta 2D de este nivel">Planta</button></div>`; }
     }
     h += '</div><div class="foot"><button class="btn" id="lvAll">Mostrar todos</button></div>';
     c.innerHTML = h;
     c.querySelectorAll('input[data-k]').forEach(cb => cb.onchange = () => { cb.checked ? storeyOff.delete(cb.dataset.k) : storeyOff.add(cb.dataset.k); refreshVisibility(); });
     c.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => {
+      if (activeLevel === b.dataset.solo){ activeLevel = null; storeyOff.clear(); refreshVisibility(); renderLeft(); return; }
+      activeLevel = b.dataset.solo;
       storeyOff.clear(); for (const m of models) for (const s of m.storeys){ const k = m.uid + ':' + s.id; if (k !== b.dataset.solo) storeyOff.add(k); }
       refreshVisibility(); renderLeft(); fitBox(visibleBox(), null); });
-    $('#lvAll').onclick = () => { storeyOff.clear(); refreshVisibility(); renderLeft(); };
+    c.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { const [uid, sid] = b.dataset.plan.split(':').map(Number); const m = models.find(x => x.uid === uid); const st = m?.storeys.find(x => x.id === sid); if (st) openPlan(m, st); });
+    $('#lvAll').onclick = () => { activeLevel = null; storeyOff.clear(); refreshVisibility(); renderLeft(); };
   }
   else if (tab === 'cats'){
     const counts = new Map();
     for (const m of models) for (const e of m.elements.values()) counts.set(e.type, (counts.get(e.type) || 0) + 1);
     const list = [...counts].sort((a, b) => catLabel(a[0]).localeCompare(catLabel(b[0]), 'es'));
-    let h = `<h2>Categorías <span class="badge">${list.length}</span><span class="sp"></span></h2><div class="body">`;
+    let h = `<h2>Explorador del modelo<span class="sp"></span><button class="icon-btn" data-close-left title="Cerrar">${ICON.close}</button></h2>${EXPLORER_SEG('cats')}<div class="body">`;
     if (!list.length) h += '<div class="empty">Carga un modelo para ver sus categorías.</div>';
     for (const [t, n] of list) h += `<div class="row"><input type="checkbox" class="chk" data-t="${t}" ${catOff.has(t) ? '' : 'checked'}><div class="name">${esc(catLabel(t))}<div class="sub">${prettyIfcName(t)}</div></div><span class="cnt">${n}</span></div>`;
     h += '</div><div class="foot"><button class="btn" id="ctAll">Todas</button><button class="btn" id="ctNone">Ninguna</button></div>';
     c.innerHTML = h;
     c.querySelectorAll('input[data-t]').forEach(cb => cb.onchange = () => { cb.checked ? catOff.delete(cb.dataset.t) : catOff.add(cb.dataset.t); refreshVisibility(); });
+    bindExplorer(c);
     $('#ctAll').onclick = () => { catOff.clear(); refreshVisibility(); renderLeft(); };
     $('#ctNone').onclick = () => { list.forEach(([t]) => catOff.add(t)); refreshVisibility(); renderLeft(); };
   }
   else if (tab === 'tree'){
-    c.innerHTML = `<h2>Árbol del modelo<span class="sp"></span></h2><div class="search"><input id="treeSearch" placeholder="Buscar por nombre, clase o GlobalId…"></div><div class="body tree" id="treeBody"></div>`;
+    c.innerHTML = `<h2>Explorador del modelo<span class="sp"></span><button class="icon-btn" data-close-left title="Cerrar">${ICON.close}</button></h2>${EXPLORER_SEG('tree')}<div class="search"><input id="treeSearch" placeholder="Buscar por nombre, clase o GlobalId…"></div><div class="body tree" id="treeBody"></div>`;
+    bindExplorer(c);
     const body = $('#treeBody');
     if (!models.length){ body.innerHTML = '<div class="empty">Carga un modelo para ver su estructura espacial.</div>'; return; }
     const ul = document.createElement('ul'); body.appendChild(ul);
@@ -793,7 +892,7 @@ function setModelColor(m, color, opacity = 1, persist = true){
     const all = store.get('ifcv-colors', {});
     if (color) all[m.name] = { color, opacity }; else delete all[m.name];
     store.set('ifcv-colors', all);
-    refreshVisibility(); if (tab === 'models') renderLeft();
+    refreshVisibility(); renderModelMenu();
   }
 }
 let colorTarget = null;
@@ -805,10 +904,10 @@ function openColorPop(m, btn){
   $('#pcCustom').value = m.color || '#1f8ee6';
   $('#pcOpacity').value = Math.round((m.color ? m.opacity : 1) * 100); $('#pcOpVal').textContent = $('#pcOpacity').value + '%';
   $('#pcOpacity').disabled = !m.color;
-  $$('.popover').forEach(p => p !== pop && p.classList.remove('show'));
+  $$('.popover').forEach(p => p !== pop && p.id !== 'popModels' && p.classList.remove('show'));
   pop.classList.add('show');
   const r = btn.getBoundingClientRect();
-  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.top = (r.bottom + 6 + pop.offsetHeight > innerHeight ? Math.max(8, r.top - pop.offsetHeight - 6) : r.bottom + 6) + 'px';
   pop.style.left = Math.max(8, Math.min(r.left - 100, innerWidth - pop.offsetWidth - 8)) + 'px';
 }
 $('#pcCustom').oninput = e => { if (colorTarget) setModelColor(colorTarget, e.target.value, colorTarget.color ? colorTarget.opacity : 1); $('#pcOpacity').disabled = false; };
@@ -825,20 +924,20 @@ function updateSection(){
   const box = new THREE.Box3(); models.forEach(m => m.visible && box.expandByObject(m.group));
   if (box.isEmpty() || !secState.on){ renderer.clippingPlanes = []; secHelper.visible = false; $('#btnSection').classList.toggle('on', secState.on); return; }
   const a = secState.axis, min = box.min[a], max = box.max[a], pad = (max - min) * 0.02;
-  const pos = min - pad + (max - min + 2 * pad) * secState.t;
+  const pos = secState.abs != null ? secState.abs : min - pad + (max - min + 2 * pad) * secState.t;
   const n = new THREE.Vector3(); n[a] = secState.flip ? 1 : -1;
   secPlane.set(n, secState.flip ? -pos : pos);
   renderer.clippingPlanes = [secPlane];
   const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-  secHelper.visible = secState.show; secHelper.position.copy(c); secHelper.position[a] = pos; secHelper.rotation.set(0, 0, 0);
+  secHelper.visible = secState.show && !planMode; secHelper.position.copy(c); secHelper.position[a] = pos; secHelper.rotation.set(0, 0, 0);
   if (a === 'y'){ secHelper.rotation.x = -Math.PI / 2; secHelper.scale.set(s.x * 1.1, s.z * 1.1, 1); }
   else if (a === 'x'){ secHelper.rotation.y = Math.PI / 2; secHelper.scale.set(s.z * 1.1, s.y * 1.1, 1); }
   else { secHelper.scale.set(s.x * 1.1, s.y * 1.1, 1); }
   $('#btnSection').classList.add('on');
 }
-$('#secOn').onchange = e => { secState.on = e.target.checked; updateSection(); };
+$('#secOn').onchange = e => { secState.on = e.target.checked; if (!secState.on) secState.abs = null; updateSection(); };
 $('#secAxis').onchange = e => { secState.axis = e.target.value; updateSection(); };
-$('#secPos').oninput = e => { secState.t = e.target.value / 1000; if (!secState.on){ secState.on = true; $('#secOn').checked = true; } updateSection(); };
+$('#secPos').oninput = e => { secState.t = e.target.value / 1000; secState.abs = null; if (!secState.on){ secState.on = true; $('#secOn').checked = true; } updateSection(); };
 $('#secFlip').onchange = e => { secState.flip = e.target.checked; updateSection(); };
 $('#secShowPlane').onchange = e => { secState.show = e.target.checked; updateSection(); };
 
@@ -852,10 +951,10 @@ $('#btnSection').onclick = e => { e.stopPropagation(); togglePop($('#popSection'
 $('#btnViews').onclick = e => { e.stopPropagation(); togglePop($('#popViews'), e.currentTarget); };
 $$('.popover').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
 document.addEventListener('click', () => $$('.popover').forEach(p => p.classList.remove('show')));
-$$('[data-view]').forEach(b => b.onclick = () => { fitBox(visibleBox(), b.dataset.view); $('#popViews').classList.remove('show'); });
+$$('[data-view]').forEach(b => b.onclick = () => { if (planMode) exitPlan(false); fitBox(visibleBox(), b.dataset.view); $('#popViews').classList.remove('show'); });
 
 /* ---------- modes ---------- */
-const MODE_HINT = { measure: 'Medir: haz clic en dos puntos del modelo · Esc para terminar', comment: 'Comentar: haz clic sobre el modelo donde quieras dejar el comentario · Esc para cancelar' };
+const MODE_HINT = { measure: 'Medir: haz clic en dos puntos del modelo · Esc para terminar', comment: 'Incidencia: haz clic sobre el modelo donde está el problema · Esc para cancelar' };
 function setMode(m){
   mode = m; $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('#modeHint').textContent = MODE_HINT[m] || ''; $('#modeHint').classList.toggle('show', !!MODE_HINT[m]);
@@ -875,67 +974,111 @@ function measureClick(p){
   grp.add(dot(b));
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0xd64545, depthTest: false })); line.renderOrder = 10; grp.add(line);
   const d = a.distanceTo(b), dv = b.clone().sub(a);
-  const lab = document.createElement('div'); lab.className = 'label3d'; lab.textContent = d.toFixed(3) + ' m';
+  const lab = document.createElement('div'); lab.className = 'label3d'; lab.textContent = d.toFixed(settings.dec) + ' m';
   const lo = new CSS2DObject(lab); lo.position.copy(a.clone().add(b).multiplyScalar(.5)); grp.add(lo);
   scene.add(grp); measures.push({ grp, d, dx: Math.abs(dv.x), dy: Math.abs(dv.z), dz: Math.abs(dv.y) });
-  measurePending = null; if (tab === 'measures') renderMeasuresPanel();
-  toast(`Distancia: ${d.toFixed(3)} m (ΔZ ${Math.abs(dv.y).toFixed(3)} m)`);
-}
-function renderMeasuresPanel(){
-  const c = $('#leftCard');
-  let h = `<h2>Medidas <span class="badge">${measures.length}</span><span class="sp"></span></h2><div class="body">`;
-  if (!measures.length) h += '<div class="empty">Activa <b>Medir</b> en la barra superior y haz clic en dos puntos del modelo.</div>';
-  measures.forEach((m, i) => h += `<div class="row"><div class="name"><b>${m.d.toFixed(3)} m</b><div class="sub">ΔX ${m.dx.toFixed(3)} · ΔY ${m.dy.toFixed(3)} · ΔZ ${m.dz.toFixed(3)}</div></div><button class="icon-btn" data-del="${i}">${ICON.trash}</button></div>`);
-  h += '</div><div class="foot"><button class="btn" id="msClear">Borrar todas</button></div>';
-  c.innerHTML = h;
-  c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const m = measures.splice(+b.dataset.del, 1)[0]; disposeGroup(m.grp); renderMeasuresPanel(); });
-  $('#msClear').onclick = () => { measures.splice(0).forEach(m => disposeGroup(m.grp)); renderMeasuresPanel(); };
+  measurePending = null;
+  toast(`Distancia: ${d.toFixed(settings.dec)} m (ΔZ ${Math.abs(dv.y).toFixed(settings.dec)} m) · Borrar medidas en Configuración ⚙`);
 }
 function disposeGroup(g){ g.traverse(o => { if (o.isCSS2DObject) o.element.remove(); }); scene.remove(g); }
 
-/* ---------- comments (stored in this browser) ---------- */
+/* ---------- incidencias (estilo BIM 360, guardadas en este navegador) ---------- */
+const ISSUE_STATUS = [['Abierta', 'abierta'], ['En curso', 'curso'], ['Respondida', 'respondida'], ['Cerrada', 'cerrada']];
+const ISSUE_TYPES = ['Calidad', 'Seguridad', 'Diseño / coordinación', 'Constructibilidad', 'Interferencia', 'Otro'];
+const stKey = st => (ISSUE_STATUS.find(x => x[0] === st) || ISSUE_STATUS[0])[1];
 let comments = store.get('ifcv-comments', []);
-let draft = null; let activeComment = null;
+// migración de los comentarios antiguos a incidencias
+{ let n = comments.reduce((a, c) => Math.max(a, c.n || 0), 0);
+  comments.forEach(c => { if (!c.title){ c.title = (c.text || 'Incidencia').slice(0, 70); c.description = c.text || ''; } if (!c.status) c.status = 'Abierta'; if (!c.type) c.type = 'Otro'; if (!c.n) c.n = ++n; }); }
+let draft = null; let activeComment = null; let editIssue = null;
+let issueFilter = 'all', issueSort = 'n';
 const commentObjs = [];
 function saveComments(){ store.set('ifcv-comments', comments); }
 function modelComments(){ const names = models.map(m => m.name); return comments.filter(c => names.includes(c.model)); }
+function openTab(t){ tab = t; $('#left').classList.remove('hidden'); $$('#rail button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); renderLeft(); }
 function startComment(h){
   let guid = '', ename = '';
   try { const l = ifcApi.GetLine(h.m.modelID, h.id); guid = val(l.GlobalId); ename = decodeIfcStr(val(l.Name)) || prettyIfcName(h.m.elements.get(h.id).type); } catch {}
   draft = { model: h.m.name, point: h.point.toArray(), guid, element: ename, cam: { p: camera.position.toArray(), t: controls.target.toArray() } };
-  tab = 'comments'; $('#left').classList.remove('hidden'); $$('#rail button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'comments'));
-  renderCommentsPanel(); renderComments3D(); setTimeout(() => $('#cText')?.focus(), 50);
+  editIssue = null; openTab('issues'); renderComments3D(); setTimeout(() => $('#iTitle')?.focus(), 50);
+}
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.slice(0, 10).split('-'); return `${d}-${m}-${y}`; };
+function issueForm(c, isNew){
+  const opt = (arr, cur) => arr.map(x => { const v = Array.isArray(x) ? x[0] : x; return `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`; }).join('');
+  return `<div class="form">
+    <div style="font-weight:700">${isNew ? 'Nueva incidencia' : '#' + c.n + ' · Editar incidencia'}</div>
+    ${c.element ? `<div class="sub" style="color:var(--muted);font-size:11px">Elemento: ${esc(c.element)}</div>` : ''}
+    <label>Título *<input id="iTitle" value="${esc(c.title || '')}"></label>
+    <div class="two"><label>Tipo<select id="iType">${opt(ISSUE_TYPES, c.type || 'Calidad')}</select></label>
+    <label>Estado<select id="iStatus">${opt(ISSUE_STATUS, c.status || 'Abierta')}</select></label></div>
+    <div class="two"><label>Responsable<input id="iAssignee" value="${esc(c.assignee || '')}" placeholder="Nombre o empresa"></label>
+    <label>Fecha límite<input type="date" id="iDue" value="${esc(c.due || '')}"></label></div>
+    <label>Descripción<textarea id="iDesc">${esc(c.description || '')}</textarea></label>
+    ${isNew ? `<label>Creada por<input id="iAuthor" value="${esc(store.get('ifcv-author', ''))}" placeholder="Tu nombre"></label>` : ''}
+    <div style="display:flex;gap:6px;margin-top:4px"><button class="btn g" id="iSave">${isNew ? 'Crear incidencia' : 'Guardar cambios'}</button><button class="btn" id="iCancel">Cancelar</button>${isNew ? '' : `<span class="sp" style="flex:1"></span><button class="btn" id="iDel" style="color:var(--danger)">Eliminar</button>`}</div>
+  </div>`;
 }
 function renderCommentsPanel(){
-  const c = $('#leftCard'); const list = modelComments();
-  let h = `<h2>Comentarios <span class="badge">${list.length}</span><span class="sp"></span></h2><div class="body">`;
-  if (draft) h += `<div class="cform"><div style="font-weight:600">Nuevo comentario</div><div class="sub" style="color:var(--muted);font-size:11px">${esc(draft.element)}</div>
-    <input id="cAuthor" placeholder="Tu nombre" value="${esc(store.get('ifcv-author', ''))}"><textarea id="cText" placeholder="Escribe el comentario…"></textarea>
-    <div style="display:flex;gap:6px"><button class="btn g" id="cSave">Guardar</button><button class="btn" id="cCancel">Cancelar</button></div></div>`;
-  if (!list.length && !draft) h += '<div class="empty">Activa <b>Comentar</b> y haz clic sobre el modelo para dejar una observación anclada a ese punto. Los comentarios se guardan en este navegador; usa <b>Exportar</b> para compartirlos.</div>';
-  list.forEach((cm, i) => h += `<div class="cmt" data-id="${cm.id}"><div class="h"><span class="n">${i + 1}</span><span class="a">${esc(cm.author || 'Anónimo')}</span><button class="icon-btn" data-del="${cm.id}" title="Eliminar">${ICON.trash}</button></div>
-    <div class="el">${esc(cm.element || '')}${models.length > 1 ? ' · ' + esc(cm.model) : ''}</div><div class="tx">${esc(cm.text)}</div></div>`);
-  h += '</div><div class="foot"><button class="btn" id="cExport">Exportar</button><button class="btn" id="cImport">Importar</button><input type="file" id="cImportFile" accept=".json" hidden></div>';
+  const c = $('#leftCard'); let list = modelComments();
+  const counts = {}; list.forEach(x => counts[x.status] = (counts[x.status] || 0) + 1);
+  if (issueFilter !== 'all') list = list.filter(x => x.status === issueFilter);
+  const ord = { Abierta: 0, 'En curso': 1, Respondida: 2, Cerrada: 3 };
+  list.sort(issueSort === 'due' ? (a, b) => (a.due || '9999').localeCompare(b.due || '9999') : issueSort === 'status' ? (a, b) => ord[a.status] - ord[b.status] || b.n - a.n : (a, b) => b.n - a.n);
+  let h = `<h2>Incidencias <span class="badge">${modelComments().length}</span><span class="sp"></span></h2>
+    <div class="fbar"><select id="iFilter" title="Filtrar"><option value="all">Filtrar: todas</option>${ISSUE_STATUS.map(([s]) => `<option value="${s}" ${issueFilter === s ? 'selected' : ''}>${s} (${counts[s] || 0})</option>`).join('')}</select>
+    <select id="iSort" title="Ordenar"><option value="n" ${issueSort === 'n' ? 'selected' : ''}>Ordenar: más recientes</option><option value="due" ${issueSort === 'due' ? 'selected' : ''}>Ordenar: fecha límite</option><option value="status" ${issueSort === 'status' ? 'selected' : ''}>Ordenar: estado</option></select></div><div class="body">`;
+  if (draft) h += issueForm(draft, true);
+  if (!models.length) h += '<div class="boxempty">' + EMPTY_BOX + 'Carga un modelo para ver sus incidencias.</div>';
+  else if (!list.length && !draft) h += '<div class="boxempty">' + EMPTY_BOX + (issueFilter === 'all' ? 'No se han encontrado incidencias.' : 'No hay incidencias con ese estado.') + '</div>';
+  const today = todayStr();
+  list.forEach(cm => {
+    if (editIssue === cm.id){ h += issueForm(cm, false); return; }
+    const over = cm.due && cm.due < today && cm.status !== 'Cerrada';
+    h += `<div class="item ${cm.id === activeComment ? 'on' : ''}" data-id="${cm.id}"><span class="pill st-${stKey(cm.status)}">${esc(cm.status)}</span><div class="grow"><div class="tt">#${cm.n} ${esc(cm.title)}</div>
+      <div class="sb">${esc(cm.type || '')}${cm.assignee ? ' · ' + esc(cm.assignee) : ''}${cm.due ? ` · <span class="${over ? 'overdue' : ''}">vence ${fmtDate(cm.due)}</span>` : ''}</div>
+      <div class="sb">${esc(cm.element || '')}${models.length > 1 ? ' · ' + esc(cm.model) : ''}</div></div><button class="icon-btn" data-edit="${cm.id}" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 20 1-4L16 5l3 3L8 19z"/></svg></button></div>`;
+  });
+  h += `</div><div class="foot" style="flex-direction:column"><button class="bigbtn" id="iCreate">Crear incidencia</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="cCsv">Exportar Excel (CSV)</button><button class="btn" id="cExport">Exportar</button><button class="btn" id="cImport">Importar</button><input type="file" id="cImportFile" accept=".json" hidden></div></div>`;
   c.innerHTML = h;
-  if (draft){
-    $('#cSave').onclick = () => { const text = $('#cText').value.trim(); if (!text) return toast('Escribe un texto para el comentario');
-      const author = $('#cAuthor').value.trim(); store.set('ifcv-author', author);
-      comments.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), author, text, ...draft, created: new Date().toISOString() });
-      saveComments(); draft = null; setMode('select'); renderCommentsPanel(); renderComments3D(); };
-    $('#cCancel').onclick = () => { draft = null; renderCommentsPanel(); renderComments3D(); };
+  $('#iFilter').onchange = e => { issueFilter = e.target.value; renderCommentsPanel(); };
+  $('#iSort').onchange = e => { issueSort = e.target.value; renderCommentsPanel(); };
+  $('#iCreate').onclick = () => { if (!models.length) return toast('Primero carga un modelo'); setMode('comment'); };
+  const readForm = () => ({ title: $('#iTitle').value.trim(), type: $('#iType').value, status: $('#iStatus').value, assignee: $('#iAssignee').value.trim(), due: $('#iDue').value, description: $('#iDesc').value.trim() });
+  if ($('#iSave')){
+    $('#iSave').onclick = () => {
+      const f = readForm(); if (!f.title) return toast('La incidencia necesita un título');
+      if (draft){
+        const author = ($('#iAuthor')?.value || '').trim(); store.set('ifcv-author', author);
+        const n = comments.reduce((a, x) => Math.max(a, x.n || 0), 0) + 1;
+        comments.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n, author, ...f, ...draft, created: new Date().toISOString() });
+        draft = null; setMode('select');
+      } else { const cm = comments.find(x => x.id === editIssue); Object.assign(cm, f, { updated: new Date().toISOString() }); editIssue = null; }
+      saveComments(); renderCommentsPanel(); renderComments3D();
+    };
+    $('#iCancel').onclick = () => { draft = null; editIssue = null; renderCommentsPanel(); renderComments3D(); };
+    const del = $('#iDel'); if (del) del.onclick = () => { if (!del.dataset.armed){ del.dataset.armed = 1; del.textContent = '¿Seguro? clic otra vez'; return; } comments = comments.filter(x => x.id !== editIssue); editIssue = null; saveComments(); renderCommentsPanel(); renderComments3D(); };
   }
-  c.querySelectorAll('.cmt').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-del]')) return; focusComment(el.dataset.id); });
-  c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!b.dataset.armed){ b.dataset.armed = 1; b.style.color = 'var(--danger)'; b.title = 'Clic otra vez para eliminar'; toast('Haz clic otra vez en la papelera para eliminar'); return; } comments = comments.filter(x => x.id !== b.dataset.del); saveComments(); renderCommentsPanel(); renderComments3D(); });
-  $('#cExport').onclick = () => { const blob = new Blob([JSON.stringify(modelComments(), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'comentarios-bim.json'; a.click(); };
+  c.querySelectorAll('.item[data-id]').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-edit]')) return; focusComment(el.dataset.id); });
+  c.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editIssue = b.dataset.edit; draft = null; renderCommentsPanel(); });
+  $('#cCsv').onclick = () => {
+    const cols = ['N°', 'Título', 'Tipo', 'Estado', 'Responsable', 'Fecha límite', 'Creada por', 'Creada', 'Modelo', 'Elemento', 'GlobalId', 'Descripción'];
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+    const rows = modelComments().sort((a, b) => a.n - b.n).map(x => [x.n, x.title, x.type, x.status, x.assignee, fmtDate(x.due), x.author, fmtDate(x.created), x.model, x.element, x.guid, x.description].map(q).join(';'));
+    downloadText('\ufeff' + [cols.map(q).join(';'), ...rows].join('\r\n'), 'incidencias.csv', 'text/csv');
+  };
+  $('#cExport').onclick = () => downloadText(JSON.stringify(modelComments(), null, 2), 'incidencias-bim.json', 'application/json');
   $('#cImport').onclick = () => $('#cImportFile').click();
-  $('#cImportFile').onchange = async e => { try { const arr = JSON.parse(await e.target.files[0].text()); const ids = new Set(comments.map(c => c.id)); arr.forEach(c => { if (c && c.id && !ids.has(c.id)) comments.push(c); }); saveComments(); renderCommentsPanel(); renderComments3D(); toast(arr.length + ' comentarios importados'); } catch { toast('Archivo de comentarios no válido'); } };
+  $('#cImportFile').onchange = async e => { try { const arr = JSON.parse(await e.target.files[0].text()); const ids = new Set(comments.map(c => c.id)); let n = comments.reduce((a, x) => Math.max(a, x.n || 0), 0); arr.forEach(c => { if (c && c.id && !ids.has(c.id)){ if (!c.title){ c.title = (c.text || 'Incidencia').slice(0, 70); c.description = c.text || ''; } c.status = c.status || 'Abierta'; c.n = c.n || ++n; comments.push(c); } }); saveComments(); renderCommentsPanel(); renderComments3D(); toast(arr.length + ' incidencias importadas'); } catch { toast('Archivo no válido'); } };
 }
+function downloadText(text, name, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
 function renderComments3D(){
   commentObjs.splice(0).forEach(o => { o.element.remove(); scene.remove(o); });
   const list = modelComments();
-  const add = (cm, label, cls) => { const el = document.createElement('div'); el.className = 'pin ' + cls; el.innerHTML = `<span>${label}</span>`; el.title = cm.text || 'Nuevo';
-    if (cm.id) el.onclick = () => { focusComment(cm.id); }; const o = new CSS2DObject(el); o.position.fromArray(cm.point); o.center.set(0, 1); scene.add(o); commentObjs.push(o); };
-  list.forEach((cm, i) => add(cm, i + 1, cm.id === activeComment ? 'active' : ''));
+  const add = (cm, label, cls) => { const el = document.createElement('div'); el.className = 'pin ' + cls; el.innerHTML = `<span>${label}</span>`; el.title = cm.title || 'Nueva incidencia';
+    if (cm.id) el.onclick = () => { openTab('issues'); focusComment(cm.id); }; const o = new CSS2DObject(el); o.position.fromArray(cm.point); o.center.set(0, 1); scene.add(o); commentObjs.push(o); };
+  list.forEach(cm => add(cm, cm.n, 'st-' + stKey(cm.status) + (cm.id === activeComment ? ' active' : '')));
   if (draft) add(draft, '+', 'active');
 }
 function focusComment(id){
@@ -944,8 +1087,421 @@ function focusComment(id){
   const m = models.find(x => x.name === cm.model);
   if (m && cm.guid){ for (const [eid] of m.elements){ try { if (val(ifcApi.GetLine(m.modelID, eid).GlobalId) === cm.guid){ select({ m, id: eid }); break; } } catch {} } }
   renderComments3D();
-  if (tab === 'comments') $$('.cmt').forEach(el => el.style.background = el.dataset.id === id ? '#eef6ff' : '');
+  if (tab === 'issues') $$('.item[data-id]').forEach(el => el.classList.toggle('on', el.dataset.id === id));
 }
+const EMPTY_BOX = '<svg width="96" height="110" viewBox="0 0 96 110" fill="none" stroke="#7d8d99" stroke-width="2" stroke-linejoin="round"><path d="M18 18 48 4l30 14-30 14z" fill="#e9eef1"/><path d="M18 18v6l30 14 30-14v-6" fill="#d6dee3"/><path d="M18 58 48 44l30 14v36L48 108 18 94z" fill="#fafbfc"/><path d="M18 58l30 14 30-14" /><path d="M48 72v36"/><path d="M18 58 48 44v28z" fill="#95a7b2"/><path d="M48 72l30-14v36L48 108z" fill="#d1dde0"/></svg>';
+
+/* ---------- marcas de revisión (dibujos sobre la vista) ---------- */
+let markups = store.get('ifcv-markups', []);
+const mk = { drawing: false, tool: 'arrow', color: '#e53935', width: 3, shapes: [], cur: null, viewing: null };
+let markupFilter = 'all', markupSort = 'new';
+const mkLayer = $('#mkLayer');
+function saveMarkups(){ store.set('ifcv-markups', markups); }
+function shapesSvg(list, W, H){
+  const P = ([x, y]) => [x * W, y * H];
+  return list.map(sh => {
+    const c = sh.c, w = sh.w, st = `stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+    if (sh.t === 'pen') return `<polyline ${st} points="${sh.pts.map(p => P(p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`;
+    if (sh.t === 'text'){ const [x, y] = P(sh.pts[0]); return `<text x="${x}" y="${y}" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Lato,sans-serif" font-weight="700" font-size="${14 + w * 2}">${esc(sh.text)}</text>`; }
+    if (!sh.pts[1]) return '';
+    let [x1, y1] = P(sh.pts[0]), [x2, y2] = P(sh.pts[1]);
+    if (sh.t === 'arrow'){
+      const a = Math.atan2(y2 - y1, x2 - x1), L = 10 + w * 3;
+      const h1 = [x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)], h2 = [x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45)];
+      return `<line ${st} x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polygon fill="${c}" points="${x2},${y2} ${h1} ${h2}"/>`;
+    }
+    const X = Math.min(x1, x2), Y = Math.min(y1, y2), Wd = Math.abs(x2 - x1), Hd = Math.abs(y2 - y1);
+    if (sh.t === 'rect') return `<rect ${st} x="${X}" y="${Y}" width="${Wd}" height="${Hd}"/>`;
+    if (sh.t === 'ellipse') return `<ellipse ${st} cx="${X + Wd / 2}" cy="${Y + Hd / 2}" rx="${Wd / 2}" ry="${Hd / 2}"/>`;
+    if (sh.t === 'cloud'){
+      const step = Math.max(10, Math.min(24, (Wd + Hd) / 16)); let d = `M${X},${Y}`;
+      const edge = (ax, ay, bx, by) => { const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / step)); for (let i = 1; i <= n; i++){ const px = ax + (bx - ax) * i / n, py = ay + (by - ay) * i / n; d += ` A${(len / n / 2).toFixed(1)},${(len / n / 2).toFixed(1)} 0 0 1 ${px.toFixed(1)},${py.toFixed(1)}`; } };
+      edge(X, Y, X + Wd, Y); edge(X + Wd, Y, X + Wd, Y + Hd); edge(X + Wd, Y + Hd, X, Y + Hd); edge(X, Y + Hd, X, Y);
+      return `<path ${st} d="${d}"/>`;
+    }
+    return '';
+  }).join('');
+}
+function drawMk(){ const W = mkLayer.clientWidth, H = mkLayer.clientHeight; mkLayer.innerHTML = shapesSvg(mk.cur ? [...mk.shapes, mk.cur] : mk.shapes, W, H); }
+function mkPt(e){ const r = mkLayer.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+function startMarkup(){
+  if (!models.length) return toast('Primero carga un modelo');
+  setMode('select'); hideMarkupView();
+  mk.drawing = true; mk.shapes = []; mk.cur = null; controls.enabled = false;
+  mkLayer.classList.add('draw'); $('#mkBar').classList.add('show'); drawMk();
+  $('#modeHint').textContent = 'Marca de revisión: elige una herramienta a la derecha y dibuja sobre la vista · ✓ para guardar'; $('#modeHint').classList.add('show');
+  openTab('markups');
+}
+function endMarkup(){
+  mk.drawing = false; mk.cur = null; controls.enabled = true; mkLayer.classList.remove('draw'); $('#mkBar').classList.remove('show'); $('#mkText').style.display = 'none';
+  mkLayer.innerHTML = ''; $('#modeHint').classList.remove('show');
+}
+mkLayer.addEventListener('pointerdown', e => {
+  if (!mk.drawing) return;
+  const p = mkPt(e);
+  if (mk.tool === 'text'){
+    const t = $('#mkText'), r = mkLayer.getBoundingClientRect(), cr = $('#center').getBoundingClientRect();
+    e.preventDefault(); commitMkText(); t.style.left = (e.clientX - cr.left) + 'px'; t.style.top = (e.clientY - cr.top - 14) + 'px'; t.style.display = 'block'; t.value = ''; t.dataset.p = JSON.stringify(p); t.style.color = mk.color; setTimeout(() => t.focus(), 30); return;
+  }
+  mkLayer.setPointerCapture(e.pointerId);
+  mk.cur = { t: mk.tool, c: mk.color, w: mk.width, pts: [p] }; drawMk();
+});
+mkLayer.addEventListener('pointermove', e => { if (!mk.cur) return; const p = mkPt(e); if (mk.cur.t === 'pen') mk.cur.pts.push(p); else mk.cur.pts[1] = p; drawMk(); });
+mkLayer.addEventListener('pointerup', () => {
+  if (!mk.cur) return; const c = mk.cur; mk.cur = null;
+  const ok = c.t === 'pen' ? c.pts.length > 2 : c.pts[1] && Math.hypot(c.pts[1][0] - c.pts[0][0], c.pts[1][1] - c.pts[0][1]) > 0.005;
+  if (ok) mk.shapes.push(c); drawMk();
+});
+function commitMkText(){ const t = $('#mkText'); if (t.style.display !== 'block') return; if (t.value.trim()) mk.shapes.push({ t: 'text', c: mk.color, w: mk.width, pts: [JSON.parse(t.dataset.p)], text: t.value.trim() }); t.value = ''; t.style.display = 'none'; drawMk(); }
+$('#mkText').addEventListener('blur', () => setTimeout(commitMkText, 0));
+$('#mkText').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ commitMkText(); }
+  if (e.key === 'Escape'){ e.target.style.display = 'none'; e.stopPropagation(); }
+});
+$$('[data-mk]').forEach(b => b.onclick = () => { mk.tool = b.dataset.mk; $$('[data-mk]').forEach(x => x.classList.toggle('on', x === b)); });
+$$('[data-mkc]').forEach(b => b.onclick = () => { mk.color = b.dataset.mkc; $$('[data-mkc]').forEach(x => x.classList.toggle('on', x === b)); });
+$('#mkWidth').onclick = () => { mk.width = mk.width === 3 ? 6 : mk.width === 6 ? 1.5 : 3; toast('Grosor de línea: ' + ({ 1.5: 'fino', 3: 'medio', 6: 'grueso' })[mk.width]); };
+$('#mkUndo').onclick = () => { mk.shapes.pop(); drawMk(); };
+$('#mkCancel').onclick = endMarkup;
+$('#mkSave').onclick = async () => {
+  commitMkText();
+  if (!mk.shapes.length) return toast('Dibuja algo antes de guardar');
+  const res = await askDialog('Guardar marca de revisión', `<label class="f">Título<input type="text" id="dlgIn" value="Marca de revisión ${markups.length + 1}"></label><label class="f">Creada por<input type="text" id="dlgIn2" value="${esc(store.get('ifcv-author', ''))}" placeholder="Tu nombre"></label>`, () => ({ title: $('#dlgIn').value.trim(), author: $('#dlgIn2').value.trim() }));
+  if (!res) return;
+  store.set('ifcv-author', res.author);
+  const W = mkLayer.clientWidth, H = mkLayer.clientHeight;
+  const thumb = await makeThumb(shapesSvg(mk.shapes, W, H), W, H);
+  markups.unshift({ id: Date.now().toString(36), title: res.title || 'Marca de revisión', author: res.author, created: new Date().toISOString(), models: models.map(m => m.name), shapes: mk.shapes, thumb, ...captureView() });
+  saveMarkups(); endMarkup(); renderLeft(); toast('Marca de revisión guardada');
+};
+function showMarkup(id){
+  const m = markups.find(x => x.id === id); if (!m) return;
+  if (mk.drawing) endMarkup();
+  applyView(m, true);
+  mk.viewing = id; requestAnimationFrame(() => { mkLayer.innerHTML = shapesSvg(m.shapes, mkLayer.clientWidth, mkLayer.clientHeight); });
+  $$('#leftCard .item[data-mid]').forEach(el => el.classList.toggle('on', el.dataset.mid === id));
+}
+function hideMarkupView(){ if (mk.viewing){ mk.viewing = null; if (!mk.drawing) mkLayer.innerHTML = ''; $$('#leftCard .item[data-mid]').forEach(el => el.classList.remove('on')); } }
+controls.addEventListener('start', () => { if (!anim) hideMarkupView(); });
+function renderMarkupsPanel(){
+  const c = $('#leftCard');
+  const names = models.map(m => m.name);
+  let list = markups.filter(m => !models.length || m.models.some(n => names.includes(n)));
+  const authors = [...new Set(list.map(m => m.author).filter(Boolean))];
+  if (markupFilter !== 'all') list = list.filter(m => m.author === markupFilter);
+  list.sort(markupSort === 'old' ? (a, b) => a.created.localeCompare(b.created) : markupSort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'es') : (a, b) => b.created.localeCompare(a.created));
+  let h = `<h2>Marcas de revisión<span class="sp"></span></h2>
+    <div class="fbar"><select id="mFilter"><option value="all">Filtrar: todas</option>${authors.map(a => `<option ${markupFilter === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+    <select id="mSort"><option value="new">Ordenar: más recientes</option><option value="old" ${markupSort === 'old' ? 'selected' : ''}>Ordenar: más antiguas</option><option value="title" ${markupSort === 'title' ? 'selected' : ''}>Ordenar: título</option></select></div><div class="body">`;
+  if (!list.length) h += '<div class="boxempty">' + EMPTY_BOX + 'No hay ninguna marca de revisión.</div>';
+  list.forEach(m => h += `<div class="item ${mk.viewing === m.id ? 'on' : ''}" data-mid="${m.id}"><div class="thumb" style="background-image:url(${m.thumb || ''})"></div><div class="grow"><div class="tt">${esc(m.title)}</div><div class="sb">${esc(m.author || 'Anónimo')} · ${fmtDate(m.created)}</div><div class="sb">${m.shapes.length} anotaciones</div></div><button class="icon-btn" data-mdel="${m.id}" title="Eliminar">${ICON.trash}</button></div>`);
+  h += `</div><div class="foot" style="flex-direction:column"><button class="bigbtn" id="mCreate">Crear marca de revisión</button>
+    <div style="display:flex;gap:6px"><button class="btn" id="mExport">Exportar</button><button class="btn" id="mImport">Importar</button><input type="file" id="mImportFile" accept=".json" hidden></div></div>`;
+  c.innerHTML = h;
+  $('#mFilter').onchange = e => { markupFilter = e.target.value; renderMarkupsPanel(); };
+  $('#mSort').onchange = e => { markupSort = e.target.value; renderMarkupsPanel(); };
+  $('#mCreate').onclick = startMarkup;
+  c.querySelectorAll('.item[data-mid]').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-mdel]')) return; showMarkup(el.dataset.mid); });
+  c.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { if (!b.dataset.armed){ b.dataset.armed = 1; b.style.color = 'var(--danger)'; toast('Haz clic otra vez en la papelera para eliminar'); return; } markups = markups.filter(x => x.id !== b.dataset.mdel); if (mk.viewing === b.dataset.mdel) hideMarkupView(); saveMarkups(); renderMarkupsPanel(); });
+  $('#mExport').onclick = () => downloadText(JSON.stringify(list, null, 2), 'marcas-de-revision.json', 'application/json');
+  $('#mImport').onclick = () => $('#mImportFile').click();
+  $('#mImportFile').onchange = async e => { try { const arr = JSON.parse(await e.target.files[0].text()); const ids = new Set(markups.map(m => m.id)); arr.forEach(m => { if (m && m.id && m.shapes && !ids.has(m.id)) markups.push(m); }); saveMarkups(); renderMarkupsPanel(); toast(arr.length + ' marcas importadas'); } catch { toast('Archivo no válido'); } };
+}
+
+/* ---------- estado de la vista (marcas y vistas guardadas) ---------- */
+const stableOf = k => { const [uid, id] = k.split(':'); const m = models.find(x => x.uid === +uid); return m ? m.name + '|' + id : null; };
+const keyFromStable = sk => { const i = sk.lastIndexOf('|'); const m = models.find(x => x.name === sk.slice(0, i)); return m ? m.uid + ':' + sk.slice(i + 1) : null; };
+function captureView(){
+  return { cam: { p: camera.position.toArray(), t: controls.target.toArray() }, fov: camera.fov, plan: planMode ? $('#planName').textContent : null,
+    sec: { on: secState.on, axis: secState.axis, t: secState.t, flip: secState.flip, abs: secState.abs ?? null },
+    vis: { hidden: [...hidden].map(stableOf).filter(Boolean), isolated: isolated ? [...isolated].map(stableOf).filter(Boolean) : null, storeyOff: [...storeyOff].map(stableOf).filter(Boolean), catOff: [...catOff], phase: phaseFilter } };
+}
+function applyView(v, instant = false){
+  if (v.vis){
+    hidden.clear(); v.vis.hidden.forEach(k => { const x = keyFromStable(k); if (x) hidden.add(x); });
+    isolated = v.vis.isolated ? new Set(v.vis.isolated.map(keyFromStable).filter(Boolean)) : null;
+    storeyOff.clear(); v.vis.storeyOff.forEach(k => { const x = keyFromStable(k); if (x) storeyOff.add(x); });
+    catOff.clear(); v.vis.catOff.forEach(t => catOff.add(t)); phaseFilter = v.vis.phase || null;
+  }
+  Object.assign(secState, v.sec || { on: false }); $('#secOn').checked = secState.on; $('#secAxis').value = secState.axis || 'y';
+  setPlanMode(!!v.plan, v.plan || '');
+  camera.fov = v.fov || 50; camera.updateProjectionMatrix();
+  const p = new THREE.Vector3().fromArray(v.cam.p), t = new THREE.Vector3().fromArray(v.cam.t);
+  const dist = p.distanceTo(t); camera.near = Math.max(0.01, dist / 2000); camera.far = dist * 200; camera.updateProjectionMatrix();
+  if (instant){ anim = null; camera.position.copy(p); controls.target.copy(t); controls.update(); } else flyTo(p, t);
+  refreshVisibility(); updateSection();
+}
+async function makeThumb(svgInner, W, H){
+  renderer.render(scene, camera);
+  const cv = document.createElement('canvas'); cv.width = 192; cv.height = 120; const ctx = cv.getContext('2d');
+  const src = renderer.domElement, sw = src.width, sh = src.height, k = Math.max(192 / sw, 120 / sh), dw = sw * k, dh = sh * k;
+  ctx.fillStyle = '#eef1f4'; ctx.fillRect(0, 0, 192, 120);
+  ctx.drawImage(src, (192 - dw) / 2, (120 - dh) / 2, dw, dh);
+  if (svgInner){
+    try { const img = new Image(); const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${svgInner}</svg>`);
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const k2 = Math.max(192 / W, 120 / H); ctx.drawImage(img, (192 - W * k2) / 2, (120 - H * k2) / 2, W * k2, H * k2); } catch {}
+  }
+  try { return cv.toDataURL('image/jpeg', 0.7); } catch { return ''; }
+}
+function askDialog(title, bodyHtml, read){
+  return new Promise(res => {
+    $('#dlgTitle').textContent = title; $('#dlgBody').innerHTML = bodyHtml; $('#dlg').classList.add('show');
+    setTimeout(() => $('#dlgBody input')?.select(), 30);
+    const done = v => { $('#dlg').classList.remove('show'); $('#dlgOk').onclick = $('#dlgCancel').onclick = null; res(v); };
+    $('#dlgOk').onclick = () => done(read()); $('#dlgCancel').onclick = () => done(null);
+    $('#dlgBody').onkeydown = e => { if (e.key === 'Enter') done(read()); if (e.key === 'Escape') done(null); };
+  });
+}
+
+/* ---------- planos y vistas ---------- */
+let sheetTab = '2d', planMode = false, activeLevel = null;
+let views = store.get('ifcv-views', []);
+function setPlanMode(on, name = ''){
+  planMode = on; $('#planChip').classList.toggle('show', on); $('#planName').textContent = name;
+  controls.enableRotate = !on; controls.mouseButtons.LEFT = on ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+}
+function storeyBox(m, st){ const b = new THREE.Box3(); st.ids.forEach(id => m.elements.get(id)?.meshes.forEach(x => b.expandByObject(x))); return b; }
+function storeyFloor(m, st){
+  const ys = []; st.ids.forEach(id => { const e = m.elements.get(id); if (!e) return; const b = new THREE.Box3(); e.meshes.forEach(x => b.expandByObject(x)); if (!b.isEmpty()) ys.push(b.min.y); });
+  if (!ys.length) return null; ys.sort((a, b) => a - b); return ys[Math.floor(ys.length * 0.3)];
+}
+function openPlan(m, st){
+  const floor = storeyFloor(m, st); if (floor == null) return toast('Ese nivel no tiene elementos con geometría');
+  hideMarkupView(); isolated = null; storeyOff.clear(); activeLevel = null;
+  // ocultar niveles superiores para ver la planta limpia
+  m.storeys.forEach(s2 => { const f2 = storeyFloor(m, s2); if (f2 != null && f2 > floor + 0.5) storeyOff.add(m.uid + ':' + s2.id); });
+  Object.assign(secState, { on: true, axis: 'y', flip: false, abs: floor + 1.2 }); $('#secOn').checked = true; $('#secAxis').value = 'y';
+  setPlanMode(true, decodeIfcStr(st.name));
+  refreshVisibility(); updateSection();
+  camera.fov = 12; camera.updateProjectionMatrix();
+  const b = storeyBox(m, st); fitBox(b.isEmpty() ? visibleBox() : b, 'top');
+  if (tab === 'sheets') renderSheetsPanel();
+}
+function exitPlan(refit = true){
+  setPlanMode(false); camera.fov = 50; camera.updateProjectionMatrix();
+  secState.on = false; secState.abs = null; $('#secOn').checked = false; storeyOff.clear(); refreshVisibility(); updateSection();
+  if (refit) fitBox(visibleBox(), 'iso');
+  if (tab === 'sheets') renderSheetsPanel();
+}
+$('#planExit').onclick = () => exitPlan();
+function renderSheetsPanel(){
+  const c = $('#leftCard');
+  let h = `<h2>Planos y vistas<span class="sp"></span></h2><div class="seg"><button data-st="2d" class="${sheetTab === '2d' ? 'on' : ''}">2D</button><button data-st="3d" class="${sheetTab === '3d' ? 'on' : ''}">3D</button></div><div class="body">`;
+  const plan = $('#planName').textContent;
+  if (!models.length) h += '<div class="boxempty">' + EMPTY_BOX + 'Carga un modelo para ver sus planos y vistas.</div>';
+  else if (sheetTab === '2d'){
+    let n = 0;
+    for (const m of models){
+      if (models.length > 1) h += `<div style="padding:10px 14px 4px;font-weight:700;color:var(--muted)">${esc(m.name)}</div>`;
+      for (const st of m.storeys){ n++; const nm = decodeIfcStr(st.name);
+        h += `<div class="vrow ${planMode && plan === nm ? 'on' : ''}" data-plan="${m.uid}:${st.id}"><svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#2b739f" stroke-width="1.5"><rect x="2" y="2" width="36" height="26" fill="#fff"/><path d="M2 14h16v14M18 2v8M26 14h12M26 14v14"/></svg><div class="grow" style="flex:1"><div class="tt" style="font-weight:700">Planta · ${esc(nm)}</div><div class="sb" style="color:var(--muted);font-size:12px">${st.elev != null ? 'Cota ' + fmtVal(st.elev) + ' · ' : ''}corte a 1,20 m</div></div></div>`; }
+    }
+    if (!n) h += '<div class="empty">El modelo no tiene niveles (IfcBuildingStorey) para generar plantas.</div>';
+  } else {
+    h += `<div class="vrow ${!planMode ? '' : ''}" data-v3="default"><svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#2b739f" stroke-width="1.5"><path d="M20 3 34 10v12L20 28 6 22V10z" fill="#fff"/><path d="M6 10l14 7 14-7M20 17v11"/></svg><div style="flex:1"><div style="font-weight:700">Vista 3D predeterminada</div><div style="color:var(--muted);font-size:12px">Todo el modelo, sin cortes</div></div></div>`;
+    if (views.length) h += '<div style="padding:10px 14px 4px;font-weight:700;color:var(--muted)">Vistas guardadas</div>';
+    views.forEach(v => h += `<div class="item" data-vid="${v.id}"><div class="thumb" style="background-image:url(${v.thumb || ''})"></div><div class="grow"><div class="tt">${esc(v.name)}</div><div class="sb">${fmtDate(v.created)}${v.plan ? ' · planta' : ''}</div></div><button class="icon-btn" data-vdel="${v.id}" title="Eliminar">${ICON.trash}</button></div>`);
+  }
+  h += `</div>${sheetTab === '3d' && models.length ? '<div class="foot"><button class="bigbtn" id="vSave">Guardar vista actual</button></div>' : ''}`;
+  c.innerHTML = h;
+  c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sheetTab = b.dataset.st; renderSheetsPanel(); });
+  c.querySelectorAll('[data-plan]').forEach(el => el.onclick = () => { const [uid, sid] = el.dataset.plan.split(':').map(Number); const m = models.find(x => x.uid === uid); const st = m?.storeys.find(x => x.id === sid); if (st) openPlan(m, st); });
+  const d = c.querySelector('[data-v3]'); if (d) d.onclick = () => { hideMarkupView(); if (planMode) exitPlan(false); hidden.clear(); isolated = null; storeyOff.clear(); phaseFilter = null; activeLevel = null; secState.on = false; secState.abs = null; $('#secOn').checked = false; refreshVisibility(); updateSection(); fitBox(visibleBox(), 'iso'); };
+  c.querySelectorAll('.item[data-vid]').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-vdel]')) return; hideMarkupView(); applyView(views.find(v => v.id === el.dataset.vid)); });
+  c.querySelectorAll('[data-vdel]').forEach(b => b.onclick = () => { if (!b.dataset.armed){ b.dataset.armed = 1; b.style.color = 'var(--danger)'; toast('Haz clic otra vez en la papelera para eliminar'); return; } views = views.filter(v => v.id !== b.dataset.vdel); store.set('ifcv-views', views); renderSheetsPanel(); });
+  const sv = $('#vSave'); if (sv) sv.onclick = async () => {
+    const name = await askDialog('Guardar vista', `<label class="f">Nombre de la vista<input type="text" id="dlgIn" value="Vista ${views.length + 1}"></label>`, () => $('#dlgIn').value.trim());
+    if (name == null) return;
+    views.unshift({ id: Date.now().toString(36), name: name || 'Vista', created: new Date().toISOString(), thumb: await makeThumb('', 0, 0), ...captureView() });
+    store.set('ifcv-views', views); renderSheetsPanel(); toast('Vista guardada');
+  };
+}
+
+/* ---------- historial de versiones (commits del repositorio) ---------- */
+const histCache = {};
+function cloudFileOf(m){
+  if (!m || !m.url) return null;
+  const base = new URL('models/', location.href).href;
+  if (m.url.startsWith(base)) return decodeURIComponent(m.url.slice(base.length).split('?')[0]);
+  try { const u = new URL(m.url); if (u.hostname === 'raw.githubusercontent.com'){ const parts = u.pathname.split('/'); const i = parts.indexOf('models'); if (i > 0) return decodeURIComponent(parts.slice(i + 1).join('/')); } } catch {}
+  return null;
+}
+async function fetchHistory(file){
+  if (histCache[file]) return histCache[file];
+  const headers = { Accept: 'application/vnd.github+json' }; if (ghToken) headers.Authorization = 'Bearer ' + ghToken;
+  const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/commits?sha=${gh.branch}&per_page=50&path=models/${encodeURIComponent(file)}`, { headers });
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'GitHub limita las consultas sin token; intenta en unos minutos.' : 'GitHub respondió ' + r.status);
+  const arr = await r.json();
+  return histCache[file] = arr.map((c, i) => ({ sha: c.sha, date: c.commit.author.date, author: (c.author && c.author.login) || c.commit.author.name, msg: c.commit.message.split('\n')[0], v: arr.length - i }));
+}
+function fmtDateTime(iso){ const d = new Date(iso); return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); }
+async function loadVersion(m, file, ver, latest){
+  showOverlay(true, `Descargando V${ver.v} de ${m.name}…`);
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/${ver.sha}/models/${encodeURIComponent(file)}`); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await r.arrayBuffer(); const name = m.name, wasVisible = m.visible;
+    removeModel(m);
+    const nm = await loadIfcBuffer(buf, name, publicUrl(file));
+    if (nm){ nm.versionSha = latest ? null : ver.sha; nm.versionLabel = 'V' + ver.v + (latest ? '' : ' (anterior)'); nm.visible = wasVisible; updateTitle(); refreshVisibility(); renderLeft(); }
+  } catch (e){ showOverlay(false); toast('No se pudo cargar esa versión: ' + e.message, 5000); }
+}
+function renderHistoryPanel(){
+  const c = $('#leftCard');
+  let h = `<h2>Historial<span class="sp"></span></h2><div class="body" id="histBody">`;
+  if (!models.length) h += '<div class="boxempty">' + EMPTY_BOX + 'Carga un modelo de la nube para ver sus versiones.</div>';
+  models.forEach((m, i) => { const file = cloudFileOf(m);
+    h += `<div style="padding:10px 14px 6px;font-weight:700">${esc(m.name)}</div>`;
+    h += file ? `<div data-hist="${i}"><div class="empty">Cargando versiones…</div></div>` : '<div class="empty" style="padding-top:0">Este modelo está solo en tu equipo. Guárdalo en la nube (botón <b>Guardar</b>) para llevar su historial de versiones: cada vez que guardes un archivo con el mismo nombre se crea una versión nueva.</div>';
+  });
+  h += '</div>'; c.innerHTML = h;
+  models.forEach(async (m, i) => {
+    const file = cloudFileOf(m); if (!file) return;
+    const box = c.querySelector(`[data-hist="${i}"]`);
+    try {
+      const list = await fetchHistory(file); if (!box.isConnected) return;
+      if (!list.length){ box.innerHTML = '<div class="empty">Sin versiones registradas.</div>'; return; }
+      box.innerHTML = list.map((v, j) => { const cur = m.versionSha ? m.versionSha === v.sha : j === 0;
+        return `<div class="vrow ${cur ? 'on' : ''}" data-ver="${j}" style="${cur ? 'border:1px solid var(--tint-b)' : ''}"><div style="flex:1"><div style="display:flex;gap:8px;align-items:center"><b>V${v.v}</b>${cur ? '<span class="tag">ACTUAL</span>' : ''}${j === 0 ? '<span style="color:var(--muted);font-size:11px">última</span>' : ''}</div>
+          <div style="color:var(--muted);font-size:12px">Cargado por <b style="color:var(--text)">${esc(v.author)}</b> · ${fmtDateTime(v.date)}</div></div></div>`; }).join('');
+      box.querySelectorAll('[data-ver]').forEach(el => el.onclick = () => { const j = +el.dataset.ver, v = list[j]; const cur = m.versionSha ? m.versionSha === v.sha : j === 0; if (!cur) loadVersion(m, file, v, j === 0); });
+    } catch (e){ if (box.isConnected) box.innerHTML = `<div class="empty">No se pudo leer el historial: ${esc(e.message)}</div>`; }
+  });
+}
+
+/* ---------- fases ---------- */
+const PHASE_RE = /^(phase created|fase de creaci[oó]n|fase creada|created phase|phasecreated|fase|phase|renovation status|estado de renovaci[oó]n)$/i;
+function computePhases(m){
+  if (phaseCache.has(m.uid)) return phaseCache.get(m.uid);
+  const res = new Map(), psetVal = new Map();
+  try {
+    const rels = ifcApi.GetLineIDsWithType(m.modelID, WebIFC.IFCRELDEFINESBYPROPERTIES);
+    for (let i = 0; i < rels.size(); i++){
+      const rel = ifcApi.GetLine(m.modelID, rels.get(i));
+      const pid = rel.RelatingPropertyDefinition?.value; if (pid == null) continue;
+      let ph = psetVal.get(pid);
+      if (ph === undefined){
+        ph = null;
+        try { const ps = ifcApi.GetLine(m.modelID, pid);
+          for (const pr of (ps.HasProperties || [])){ const pl = ifcApi.GetLine(m.modelID, pr.value); if (PHASE_RE.test(String(val(pl.Name) || '').trim())){ const v = val(pl.NominalValue); if (v != null && v !== ''){ ph = decodeIfcStr(String(v)); break; } } }
+        } catch {}
+        psetVal.set(pid, ph);
+      }
+      if (!ph) continue;
+      for (const o of (rel.RelatedObjects || [])){ const id = o.value; if (!m.elements.has(id)) continue; if (!res.has(ph)) res.set(ph, new Set()); res.get(ph).add(id); }
+    }
+  } catch (e){ console.warn('Fases', e); }
+  phaseCache.set(m.uid, res); return res;
+}
+async function renderPhasesPanel(){
+  const c = $('#leftCard');
+  c.innerHTML = `<h2>Fases<span class="sp"></span></h2><div class="body"><div class="empty">Leyendo fases…</div></div>`;
+  if (!models.length){ c.querySelector('.body').innerHTML = '<div class="boxempty">' + EMPTY_BOX + 'Carga un modelo para ver sus fases.</div>'; return; }
+  await nextFrame();
+  const all = new Map();
+  for (const m of models) for (const [ph, ids] of computePhases(m)) all.set(ph, (all.get(ph) || 0) + ids.size);
+  if (tab !== 'phases') return;
+  let h = '';
+  if (!all.size) h = '<div class="empty">Los modelos cargados no traen información de fases. Revit la exporta en la propiedad <b>Fase de creación</b> (Phase Created) si se incluye en la exportación IFC.</div>';
+  else {
+    h += `<div class="vrow ${!phaseFilter ? 'on' : ''}" data-ph=""><div style="flex:1;font-weight:700">Todas las fases</div></div>`;
+    [...all].forEach(([ph, n]) => h += `<div class="vrow ${phaseFilter === ph ? 'on' : ''}" data-ph="${esc(ph)}"><div style="flex:1">${esc(ph)}</div><span class="cnt" style="color:var(--muted);font-size:12px">${n} elementos</span></div>`);
+  }
+  c.querySelector('.body').innerHTML = h;
+  c.querySelectorAll('[data-ph]').forEach(el => el.onclick = () => { phaseFilter = el.dataset.ph || null; refreshVisibility(); renderPhasesPanel(); });
+}
+
+/* ---------- explorador del modelo (árbol y categorías) ---------- */
+const EXPLORER_SEG = cur => `<div class="seg"><button data-ex="tree" class="${cur === 'tree' ? 'on' : ''}">Árbol</button><button data-ex="cats" class="${cur === 'cats' ? 'on' : ''}">Categorías</button></div>`;
+function bindExplorer(c){
+  c.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { tab = b.dataset.ex; renderLeft(); });
+  c.querySelectorAll('[data-close-left]').forEach(b => b.onclick = () => { $('#left').classList.add('hidden'); $('#nbExplorer').classList.remove('on'); });
+}
+$('#nbExplorer').onclick = () => {
+  const open = (tab === 'tree' || tab === 'cats') && !$('#left').classList.contains('hidden');
+  if (open){ $('#left').classList.add('hidden'); $('#nbExplorer').classList.remove('on'); return; }
+  tab = 'tree'; $('#left').classList.remove('hidden'); $$('#rail button').forEach(x => x.classList.remove('on')); $('#nbExplorer').classList.add('on'); renderLeft();
+};
+
+/* ---------- barra inferior: modelos, configuración, pantalla completa ---------- */
+function openUp(pop, btn){
+  const open = !pop.classList.contains('show');
+  $$('.popover').forEach(p => p.classList.remove('show'));
+  if (!open) return false;
+  pop.classList.add('show');
+  const r = btn.getBoundingClientRect();
+  pop.style.top = Math.max(8, r.top - pop.offsetHeight - 8) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8)) + 'px';
+  return true;
+}
+function currentCloudIndex(){ if (!repoModels) return -1; for (const m of models){ const f = cloudFileOf(m); const i = repoModels.findIndex(r => r.file === f); if (i >= 0) return i; } return -1; }
+async function switchToCloud(i, add = false){
+  const r = repoModels?.[i]; if (!r) return;
+  $('#popModels').classList.remove('show');
+  if (!add){ if (planMode) exitPlan(false); hideMarkupView(); [...models].forEach(removeModel); }
+  await loadFromUrl(new URL('models/' + r.file, location.href).href);
+}
+function renderModelMenu(){
+  const pop = $('#popModels'); if (!pop.classList.contains('show')) return;
+  const cur = currentCloudIndex();
+  let h = `<div class="ph">MODELOS ABIERTOS (${models.length})</div>`;
+  if (!models.length) h += '<div class="empty" style="padding:4px 14px 10px">Ninguno. Elige uno de la nube o cárgalo desde tu equipo.</div>';
+  models.forEach((m, i) => h += `<div class="row" data-i="${i}">${ICON.file}<div class="name" title="${esc(m.name)} · clic para encuadrar" style="cursor:pointer">${esc(m.name)}${m.versionLabel ? ' · ' + esc(m.versionLabel) : ''}<div class="sub">${m.url ? '☁ En la nube' : 'Solo en este equipo'} · ${m.elements.size.toLocaleString('es-CL')} elementos</div></div>
+      <button class="icon-btn" data-act="vis" title="Mostrar/ocultar">${m.visible ? ICON.eye : ICON.eyeOff}</button>
+      <button class="swatch-btn ${m.color ? '' : 'orig'}" data-act="color" title="Color del modelo" style="${m.color ? 'background:' + m.color : ''}"></button>
+      <button class="icon-btn" data-act="del" title="Cerrar modelo">${ICON.trash}</button></div>`);
+  h += `<div class="ph">EN LA NUBE (${repoModels ? repoModels.length : 0})</div>`;
+  if (!repoModels || !repoModels.length) h += '<div class="empty" style="padding:4px 14px 10px">No hay modelos guardados en la nube. Abre uno desde tu equipo y usa <b>Guardar</b>.</div>';
+  (repoModels || []).forEach((r, i) => { const loaded = models.some(m => cloudFileOf(m) === r.file);
+    h += `<div class="row ${loaded ? 'cur' : ''}" data-cloud="${i}" style="cursor:pointer">${ICON.file}<div class="name">${esc(r.name || r.file)}<div class="sub">${esc(r.description || '') || (r.saved ? 'Guardado ' + fmtDate(r.saved) : esc(r.file))}</div></div>
+      ${loaded ? '<span class="tag">ABIERTO</span>' : `<button class="icon-btn" data-add="${i}" title="Agregar al visor sin cerrar los otros (federar)">${ICON.plus}</button>`}</div>`; });
+  h += `<div id="urlBox" style="display:none;padding:10px 14px"><div class="sub" style="color:var(--muted);font-size:11px;margin-bottom:4px">URL pública del .ifc (debe permitir CORS)</div><div style="display:flex;gap:6px"><input id="urlIn" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px" placeholder="https://…/modelo.ifc"><button class="btn g" id="urlGo">Abrir</button></div></div>
+    <div class="foot" style="border-top:1px solid var(--line)"><button class="btn g" id="pmLoad">Cargar IFC desde el equipo</button><button class="btn" id="pmUrl">Desde URL</button></div>`;
+  $('#pmBody').innerHTML = h;
+  pop.querySelectorAll('.row[data-i]').forEach(r => { const m = models[+r.dataset.i];
+    r.querySelector('[data-act=vis]').onclick = () => { m.visible = !m.visible; refreshVisibility(); renderModelMenu(); };
+    r.querySelector('[data-act=color]').onclick = e => { e.stopPropagation(); openColorPop(m, e.currentTarget); };
+    r.querySelector('.name').onclick = () => fitBox(new THREE.Box3().setFromObject(m.group));
+    r.querySelector('[data-act=del]').onclick = () => removeModel(m);
+  });
+  pop.querySelectorAll('.row[data-cloud]').forEach(r => r.onclick = e => { if (e.target.closest('[data-add]')) return; const i = +r.dataset.cloud; if (models.some(m => cloudFileOf(m) === repoModels[i].file) && models.length === 1) return; switchToCloud(i); });
+  pop.querySelectorAll('[data-add]').forEach(b => b.onclick = () => switchToCloud(+b.dataset.add, true));
+  $('#pmLoad').onclick = () => $('#fileInput').click();
+  $('#pmUrl').onclick = () => { $('#urlBox').style.display = ''; $('#urlIn').focus(); };
+  $('#urlGo').onclick = () => { const u = $('#urlIn').value.trim(); if (u){ $('#popModels').classList.remove('show'); loadFromUrl(u); } };
+  $('#urlIn').onkeydown = e => { if (e.key === 'Enter') $('#urlGo').click(); };
+  const r = $('#nbModels').getBoundingClientRect(); pop.style.top = Math.max(8, r.top - pop.offsetHeight - 8) + 'px';
+}
+$('#nbModels').onclick = e => { e.stopPropagation(); if (openUp($('#popModels'), e.currentTarget)){ $('#popModels').classList.remove('show'); $('#popModels').classList.add('show'); renderModelMenu(); } };
+$('#btnCloud2').onclick = e => { e.stopPropagation(); $('#nbModels').click(); };
+const stepCloud = d => { if (!repoModels || !repoModels.length) return toast('No hay modelos guardados en la nube'); const i = currentCloudIndex(); const n = repoModels.length; switchToCloud(i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n); };
+$('#nbPrev').onclick = () => stepCloud(-1);
+$('#nbNext').onclick = () => stepCloud(1);
+$('#nbProps').onclick = () => $('#btnProps').click();
+$('#nbFull').onclick = () => {
+  if (!document.fullscreenElement){ const p = document.documentElement.requestFullscreen?.(); if (p) p.catch(() => toast('La pantalla completa no está disponible aquí')); else toast('La pantalla completa no está disponible aquí'); }
+  else document.exitFullscreen();
+};
+document.addEventListener('fullscreenchange', () => $('#nbFull').classList.toggle('on', !!document.fullscreenElement));
+// configuración
+const SEL_COLORS = [['#2f95ea', 'Azul'], ['#6ec1e4', 'Celeste Brick'], ['#f39c12', 'Naranja'], ['#27ae60', 'Verde']];
+const settings = Object.assign({ bg: 'grad', grid: true, sel: '#2f95ea', dec: 3 }, store.get('ifcv-settings', {}));
+function applySettings(save = true){
+  const bgs = { grad: 'linear-gradient(#f9fafb,#e6e9ee)', white: '#ffffff', dark: 'linear-gradient(#4a5058,#2b2f34)' };
+  $('#center').style.background = bgs[settings.bg] || bgs.grad;
+  grid.visible = settings.grid;
+  matSelect.color.set(settings.sel); matSelect.emissive.set(settings.sel).multiplyScalar(0.25);
+  $('#stBg').value = settings.bg; $('#stGrid').checked = settings.grid; $('#stDec').value = String(settings.dec);
+  $('#stSel').innerHTML = SEL_COLORS.map(([c, n]) => `<button data-sel="${c}" title="${n}" class="${settings.sel === c ? 'on' : ''}" style="background:${c}"></button>`).join('');
+  $('#stSel').querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { settings.sel = b.dataset.sel; applySettings(); });
+  $('#stClearMeasures').textContent = measures.length ? `Borrar medidas (${measures.length})` : 'Borrar medidas';
+  if (save) store.set('ifcv-settings', settings);
+}
+$('#stBg').onchange = e => { settings.bg = e.target.value; applySettings(); };
+$('#stGrid').onchange = e => { settings.grid = e.target.checked; applySettings(); };
+$('#stDec').onchange = e => { settings.dec = +e.target.value; applySettings(); };
+$('#stClearMeasures').onclick = () => { measures.splice(0).forEach(m => disposeGroup(m.grp)); if (measurePending){ scene.remove(measurePending.marker); measurePending = null; } applySettings(); toast('Medidas borradas'); };
+$('#nbSettings').onclick = e => { e.stopPropagation(); applySettings(false); openUp($('#popSettings'), e.currentTarget); };
 
 /* ---------- cloud (GitHub repository) ---------- */
 // Los modelos se guardan como archivos en la carpeta models/ del repositorio que publica este visor,
@@ -1061,7 +1617,7 @@ async function doSave(){
     step(100, 'Listo');
     for (const { m } of chosen){ m.url = publicUrl(m._file); m.bytes = null; }
     repoModels = manifest;
-    closeSave(); updateSaveBtn(); if (tab === 'models') renderLeft();
+    closeSave(); updateSaveBtn(); renderModelMenu(); delete histCache[chosen[0]?.m._file];
     toast('Guardado en la nube. Estará disponible para todos en 1 o 2 minutos.', 5000);
   } catch (e){
     console.error(e); err.textContent = e.message; err.style.display = 'block';
@@ -1078,10 +1634,10 @@ $('#fileInput').onchange = e => { loadFiles([...e.target.files]); e.target.value
 $('#btnFit').onclick = () => selected ? fitSelected() : fitAll();
 $('#btnIsolate').onclick = () => { if (!selected) return toast('Selecciona un elemento para aislarlo'); isolated = new Set([keyOf(selected.m, selected.id)]); refreshVisibility(); fitSelected(); };
 $('#btnHide').onclick = () => { if (!selected) return toast('Selecciona un elemento para ocultarlo'); hidden.add(keyOf(selected.m, selected.id)); select(null); };
-$('#btnShowAll').onclick = () => { hidden.clear(); isolated = null; storeyOff.clear(); catOff.clear(); catOff.add('IFCSPACE'); catOff.add('IFCOPENINGELEMENT'); models.forEach(m => m.visible = true); refreshVisibility(); renderLeft(); };
+$('#btnShowAll').onclick = () => { hidden.clear(); isolated = null; storeyOff.clear(); phaseFilter = null; activeLevel = null; catOff.clear(); catOff.add('IFCSPACE'); catOff.add('IFCOPENINGELEMENT'); models.forEach(m => m.visible = true); refreshVisibility(); renderLeft(); };
 $('#btnXray').onclick = () => { xray = !xray; refreshVisibility(); };
 $('#btnShot').onclick = () => { renderer.render(scene, camera); const a = document.createElement('a'); a.href = renderer.domElement.toDataURL('image/png'); a.download = (models[0]?.name.replace(/\.ifc$/i, '') || 'captura') + '.png'; a.click(); };
-$('#btnProps').onclick = $('#closeProps').onclick = () => { $('#right').classList.toggle('hidden'); $('#btnProps').classList.toggle('on', !$('#right').classList.contains('hidden')); };
+$('#btnProps').onclick = $('#closeProps').onclick = () => { $('#right').classList.toggle('hidden'); const on = !$('#right').classList.contains('hidden'); $('#btnProps').classList.toggle('on', on); $('#nbProps').classList.toggle('on', on); };
 $('#btnProps').classList.add('on');
 $('#btnShare').onclick = async () => {
   const urls = models.filter(m => m.url).map(m => m.url);
@@ -1094,9 +1650,11 @@ $('#btnShare').onclick = async () => {
 
 window.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
+  if (mk.drawing && !['escape'].includes(e.key.toLowerCase())){ if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey)) $('#mkUndo').click(); return; }
   const k = e.key.toLowerCase();
   if (k === 'escape' && $('#saveModal').classList.contains('show')){ closeSave(); return; }
-  if (k === 'escape'){ if (mode !== 'select') setMode('select'); else select(null); if (draft){ draft = null; renderCommentsPanel(); renderComments3D(); } }
+  if (k === 'escape' && mk.drawing){ endMarkup(); return; }
+  if (k === 'escape'){ hideMarkupView(); if (mode !== 'select') setMode('select'); else select(null); if (draft){ draft = null; renderCommentsPanel(); renderComments3D(); } }
   else if (k === 'f') $('#btnFit').click();
   else if (k === 'h') $('#btnHide').click();
   else if (k === 'i') $('#btnIsolate').click();
@@ -1115,6 +1673,7 @@ window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('show'); loadFiles([...e.dataTransfer.files]); });
 
 /* ---------- start ---------- */
+applySettings(false);
 renderLeft();
 initIfc().catch(e => toast('No se pudo iniciar el motor IFC: ' + e.message, 6000));
 loadRepoManifest(); updateSaveBtn();

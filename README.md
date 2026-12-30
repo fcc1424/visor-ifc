@@ -4,17 +4,25 @@ Visor web de modelos IFC al estilo del BIM Viewer de Dalux. Es una sola página 
 
 ## Funciones
 
-- **Cargar IFC**: botón, arrastrar y soltar, o desde URL. Se pueden cargar varios modelos a la vez (arquitectura + estructura + MEP) y quedan federados en la misma posición.
-- **Niveles**: encender o apagar cada IfcBuildingStorey, o ver solo uno.
-- **Árbol del modelo**: Proyecto › Sitio › Edificio › Nivel › Elementos, con búsqueda por nombre, clase o GlobalId.
-- **Categorías**: muros, losas, pilares, puertas, etc. (los espacios IfcSpace parten ocultos).
-- **Propiedades**: atributos, Psets, cantidades, propiedades de tipo y materiales del elemento seleccionado.
-- **Herramientas**: plano de corte (planta o vertical), medición de distancias, aislar, ocultar, rayos X, vistas predefinidas, captura PNG.
-- **Comentarios** anclados a un punto del modelo con la vista de cámara. Se guardan en el navegador de cada persona; se comparten con *Exportar* / *Importar* (JSON).
-- **Guardar en la nube**: sube el modelo abierto a este repositorio para que quede disponible para todos.
-- **Enlace para compartir**: abre los mismos modelos con la misma vista.
+Barra izquierda (mismas herramientas que el visor de BIM 360):
 
-Atajos: `F` ajustar · `H` ocultar · `I` aislar · `A` mostrar todo · `X` rayos X · `M` medir · `C` comentar · `Esc` cancelar.
+- **Marcas de revisión**: dibuja sobre la vista (flecha, rectángulo, nube, círculo, mano alzada y texto, en 5 colores) y la guarda con su punto de vista. Al abrirla, vuelve a esa cámara y muestra el dibujo.
+- **Incidencias**: se anclan a un punto del modelo con título, tipo, estado (Abierta, En curso, Respondida, Cerrada), responsable y fecha límite. Se pueden filtrar y ordenar, y exportar a Excel (CSV).
+- **Planos y vistas**: en 2D, una planta por nivel (corte a 1,20 m, vista superior sin rotación); en 3D, la vista predeterminada y las vistas que guardes.
+- **Historial**: versiones de cada modelo guardado en la nube (cada vez que guardas un archivo con el mismo nombre se crea una versión nueva). Puedes abrir una versión anterior.
+- **Fases**: filtra por la fase de Revit (propiedad *Fase de creación* / *Phase Created*) si viene en el IFC.
+- **Niveles**: clic en un nivel para ver solo ese nivel; botón *Planta* para abrir su planta 2D.
+
+Barra inferior derecha:
+
+- **Explorador del modelo** (árbol y categorías), **Propiedades**, **Configuración** (fondo, cuadrícula, color de selección, decimales, borrar medidas) y **Pantalla completa**.
+- **‹ ▦ ›**: menú para cambiar entre los modelos guardados en la nube (o agregarlos con **+** para verlos federados), y flechas para pasar al anterior o al siguiente.
+
+Barra superior: cargar IFC, seleccionar, medir, crear incidencia, corte, vistas, ajustar, aislar, ocultar, mostrar todo, rayos X, captura, propiedades y **Guardar** en la nube.
+
+Las marcas de revisión, incidencias y vistas guardadas quedan en el navegador de cada persona; se comparten con *Exportar* / *Importar*.
+
+Atajos: `F` ajustar · `H` ocultar · `I` aislar · `A` mostrar todo · `X` rayos X · `M` medir · `C` incidencia · `Esc` cancelar · `Ctrl+Z` deshacer en marcas.
 
 ## Publicar en GitHub Pages
 
