@@ -9,6 +9,7 @@ Barra izquierda (mismas herramientas que el visor de BIM 360):
 - **Marcas de revisión**: dibuja sobre la vista (flecha, rectángulo, nube, círculo, mano alzada y texto, en 5 colores) y la guarda con su punto de vista. Al abrirla, vuelve a esa cámara y muestra el dibujo.
 - **Incidencias**: se anclan a un punto del modelo con título, tipo, estado (Abierta, En curso, Respondida, Cerrada), responsable y fecha límite. Se pueden filtrar y ordenar, y exportar a Excel (CSV).
 - **Planos y vistas**: en 2D, una planta por nivel (corte a 1,20 m, vista superior sin rotación); en 3D, la vista predeterminada y las vistas que guardes.
+- **Láminas (contenido 2D del IFC)**, en *Planos y vistas → 2D*: ejes (IfcGrid) con sus burbujas, anotaciones (IfcAnnotation: líneas, arcos y textos) y documentos vinculados (IfcDocumentReference). Se dibujan sobre el modelo y aparecen en las plantas a la altura del corte. Revit y ArchiCAD no exportan las láminas dentro del IFC, así que se ve lo 2D que el archivo traiga.
 - **Historial**: versiones de cada modelo guardado en la nube (cada vez que guardas un archivo con el mismo nombre se crea una versión nueva). Puedes abrir una versión anterior.
 - **Fases**: filtra por la fase de Revit (propiedad *Fase de creación* / *Phase Created*) si viene en el IFC.
 - **Niveles**: clic en un nivel para ver solo ese nivel; botón *Planta* para abrir su planta 2D.

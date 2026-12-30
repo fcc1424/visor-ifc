@@ -181,6 +181,11 @@ header .hbtn:hover{background:var(--brick-blue);color:#fff}
 #popSettings select{flex:1;border:1px solid var(--line);border-radius:6px;padding:4px}
 .planchip{position:absolute;left:12px;top:10px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);padding:6px 8px 6px 12px;display:none;align-items:center;gap:10px;z-index:4}
 .planchip.show{display:flex}
+.gridbub{width:24px;height:24px;border-radius:50%;border:1.5px solid #2b739f;background:rgba(255,255,255,.92);color:#2b739f;font:700 11px Lato,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;padding:0 3px;min-width:24px;width:auto}
+.nobub .gridbub{display:none}.notext .annotext{display:none}
+.annotext{color:#a04000;font:700 12px Lato,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none;white-space:nowrap}
+.ph2{padding:12px 14px 4px;font-weight:700;color:var(--muted);font-size:12px}
+.vrow .sb{color:var(--muted);font-size:12px}
 .hint{bottom:56px}
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal-bg.show{display:flex}
@@ -433,7 +438,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
 vp.appendChild(renderer.domElement);
 const labelRenderer = new CSS2DRenderer();
-labelRenderer.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+labelRenderer.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;isolation:isolate';
 vp.appendChild(labelRenderer.domElement);
 
 const scene = new THREE.Scene();
@@ -461,7 +466,11 @@ function loop(t){
   requestAnimationFrame(loop);
   if (anim){ const k = Math.min(1, (t - anim.t0) / anim.dur), e = 1 - Math.pow(1 - k, 3);
     camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.c0, anim.c1, e); if (k >= 1) anim = null; }
-  controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  controls.update();
+  { // escala en pantalla: oculta burbujas de ejes y textos 2D cuando la vista está muy alejada
+    const ppm = vp.clientHeight / (2 * camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    labelRenderer.domElement.classList.toggle('nobub', ppm < 4); labelRenderer.domElement.classList.toggle('notext', ppm < 2.5); }
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
 function flyTo(pos, target, dur = 450){ anim = { t0: performance.now(), dur, p0: camera.position.clone(), p1: pos.clone(), c0: controls.target.clone(), c1: target.clone() }; }
@@ -546,6 +555,7 @@ async function loadIfcBuffer(buf, name, url = null){
     const coord = new THREE.Matrix4().fromArray(ifcApi.GetCoordinationMatrix(modelID));
     if (!baseCoord) baseCoord = coord.clone();
     else { group.matrixAutoUpdate = false; group.matrix.copy(baseCoord).multiply(coord.clone().invert()); group.updateMatrixWorld(true); }
+    try { m.d2 = build2D(m, coord); } catch (e){ console.warn('Contenido 2D no disponible', e); m.d2 = null; }
 
     showOverlay(true, 'Leyendo estructura espacial…'); await nextFrame();
     try {
@@ -593,7 +603,7 @@ async function loadFiles(files){
 function removeModel(m){
   if (selected && selected.m === m) select(null);
   scene.remove(m.group);
-  m.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  m.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isCSS2DObject) o.element.remove(); });
   try { ifcApi.CloseModel(m.modelID); } catch {}
   models.splice(models.indexOf(m), 1);
   for (const k of [...hidden]) if (k.startsWith(m.uid + ':')) hidden.delete(k);
@@ -1229,7 +1239,7 @@ function applyView(v, instant = false){
   const p = new THREE.Vector3().fromArray(v.cam.p), t = new THREE.Vector3().fromArray(v.cam.t);
   const dist = p.distanceTo(t); camera.near = Math.max(0.01, dist / 2000); camera.far = dist * 200; camera.updateProjectionMatrix();
   if (instant){ anim = null; camera.position.copy(p); controls.target.copy(t); controls.update(); } else flyTo(p, t);
-  refreshVisibility(); updateSection();
+  refreshVisibility(); updateSection(); place2D(planMode ? secState.abs : null);
 }
 async function makeThumb(svgInner, W, H){
   renderer.render(scene, camera);
@@ -1254,6 +1264,187 @@ function askDialog(title, bodyHtml, read){
   });
 }
 
+/* ---------- contenido 2D del IFC: ejes, anotaciones y documentos ---------- */
+// Matriz IFC (Z arriba) → escena (Y arriba), la misma conversión que aplica web-ifc a la geometría.
+const NORM_IFC = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
+const gridMat = new THREE.LineDashedMaterial({ color: 0x2b739f, dashSize: 1, gapSize: 0.6, transparent: true, opacity: .85, depthTest: false });
+const annoMats = new Map();
+function annoMat(col){ const k = col ? col.getHexString() : 'def'; if (!annoMats.has(k)) annoMats.set(k, new THREE.LineBasicMaterial({ color: col || 0xc0392b })); return annoMats.get(k); }
+let angK = 1;
+const nums = arr => (arr || []).map(v => +val(v));
+function lineOf(mid, ref){ if (ref == null) return null; const id = typeof ref === 'object' ? ref.value : ref; if (typeof id !== 'number') return null; try { return ifcApi.GetLine(mid, id, false); } catch { return null; } }
+const typeName = l => { try { return String(ifcApi.GetNameFromTypeCode(l.type)).toUpperCase(); } catch { return ''; } };
+function axis2Matrix(mid, ref){
+  const a = lineOf(mid, ref), M = new THREE.Matrix4(); if (!a) return M;
+  const loc = nums(lineOf(mid, a.Location)?.Coordinates);
+  const z = new THREE.Vector3(0, 0, 1), x = new THREE.Vector3(1, 0, 0);
+  const ax = lineOf(mid, a.Axis); if (ax){ const d = nums(ax.DirectionRatios); z.set(d[0] || 0, d[1] || 0, d[2] ?? 1).normalize(); }
+  const rd = lineOf(mid, a.RefDirection); if (rd){ const d = nums(rd.DirectionRatios); x.set(d[0] || 0, d[1] || 0, d[2] || 0).normalize(); }
+  x.sub(z.clone().multiplyScalar(x.dot(z))); if (x.lengthSq() < 1e-9) x.set(1, 0, 0); x.normalize();
+  M.makeBasis(x, new THREE.Vector3().crossVectors(z, x), z); M.setPosition(loc[0] || 0, loc[1] || 0, loc[2] || 0); return M;
+}
+function placementMatrix(mid, ref, depth = 0){
+  const p = lineOf(mid, ref); if (!p || depth > 40 || !p.RelativePlacement) return new THREE.Matrix4();
+  const local = axis2Matrix(mid, p.RelativePlacement);
+  return p.PlacementRelTo ? placementMatrix(mid, p.PlacementRelTo, depth + 1).multiply(local) : local;
+}
+function unitInfo(mid){
+  let len = 1, ang = 1;
+  const ids = t => { try { const v = ifcApi.GetLineIDsWithType(mid, t); const a = []; for (let i = 0; i < v.size(); i++) a.push(v.get(i)); return a; } catch { return []; } };
+  for (const id of ids(WebIFC.IFCSIUNIT)){ const u = lineOf(mid, id); if (String(val(u?.UnitType)) === 'LENGTHUNIT'){ len = { MILLI: .001, CENTI: .01, DECI: .1, KILO: 1000 }[String(val(u.Prefix) || '')] || 1; break; } }
+  for (const id of ids(WebIFC.IFCCONVERSIONBASEDUNIT)){ const u = lineOf(mid, id), ut = String(val(u?.UnitType)), nm = String(val(u?.Name) || '').toUpperCase();
+    if (ut === 'LENGTHUNIT' && /FOOT/.test(nm)) len = .3048; if (ut === 'LENGTHUNIT' && /INCH/.test(nm)) len = .0254; if (ut === 'PLANEANGLEUNIT' && /DEG/.test(nm)) ang = Math.PI / 180; }
+  return { len, ang, ids };
+}
+function circlePts(mid, circ, a1, a2){
+  const M = axis2Matrix(mid, circ.Position), r = +val(circ.Radius) || 0, n = Math.max(8, Math.ceil(Math.abs(a2 - a1) / (Math.PI / 32))), out = [];
+  for (let i = 0; i <= n; i++){ const a = a1 + (a2 - a1) * i / n; out.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 0).applyMatrix4(M)); }
+  return out;
+}
+const trimParam = arr => { const x = (arr || []).find(v => v && v.type !== 5 && typeof v.value === 'number'); return x ? x.value : null; };
+function curvePolys(mid, ref, out, texts, depth = 0){
+  const c = lineOf(mid, ref); if (!c || depth > 12) return;
+  const T = typeName(c);
+  const pt = r => { const a = nums(lineOf(mid, r)?.Coordinates); return new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0); };
+  if (T === 'IFCPOLYLINE') out.push((c.Points || []).map(pt));
+  else if (T === 'IFCINDEXEDPOLYCURVE'){
+    const list = (lineOf(mid, c.Points)?.CoordList || []).map(r => { const a = nums(r); return new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0); });
+    if (c.Segments && c.Segments.length){ const idx = []; for (const sg of c.Segments){ const v = Array.isArray(sg) ? sg : Array.isArray(sg?.value) ? sg.value : []; nums(v).forEach(i => { if (idx[idx.length - 1] !== i) idx.push(i); }); } out.push(idx.map(i => list[i - 1]).filter(Boolean)); }
+    else out.push(list);
+  }
+  else if (T === 'IFCGEOMETRICCURVESET' || T === 'IFCGEOMETRICSET') (c.Elements || []).forEach(e => curvePolys(mid, e, out, texts, depth + 1));
+  else if (T === 'IFCCOMPOSITECURVE' || T === 'IFCCOMPOSITECURVEONSURFACE') (c.Segments || []).forEach(sg => { const sgl = lineOf(mid, sg); if (sgl) curvePolys(mid, sgl.ParentCurve, out, texts, depth + 1); });
+  else if (T === 'IFCCIRCLE' || T === 'IFCELLIPSE') out.push(circlePts(mid, c, 0, Math.PI * 2));
+  else if (T === 'IFCTRIMMEDCURVE'){
+    const b = lineOf(mid, c.BasisCurve);
+    if (b && typeName(b) === 'IFCCIRCLE'){
+      const t1 = trimParam(c.Trim1), t2 = trimParam(c.Trim2);
+      if (t1 != null && t2 != null){ let a1 = t1 * angK, a2 = t2 * angK; const sa = val(c.SenseAgreement); if (sa === false || sa === 'F') [a1, a2] = [a2, a1]; if (a2 < a1) a2 += Math.PI * 2; out.push(circlePts(mid, b, a1, a2)); }
+    } else curvePolys(mid, c.BasisCurve, out, texts, depth + 1);
+  }
+  else if (T === 'IFCTEXTLITERAL' || T === 'IFCTEXTLITERALWITHEXTENT'){ const M = axis2Matrix(mid, c.Placement); const tx = decodeIfcStr(String(val(c.Literal) || '')); if (tx) texts.push({ text: tx, pos: new THREE.Vector3().setFromMatrixPosition(M) }); }
+  else if (T === 'IFCMAPPEDITEM'){
+    const rep = lineOf(mid, lineOf(mid, c.MappingSource)?.MappedRepresentation); const sub = [], subT = [];
+    (rep?.Items || []).forEach(it => curvePolys(mid, it, sub, subT, depth + 1));
+    const tg = lineOf(mid, c.MappingTarget), M = new THREE.Matrix4();
+    if (tg){ const o = nums(lineOf(mid, tg.LocalOrigin)?.Coordinates), sc = +val(tg.Scale) || 1; M.makeScale(sc, sc, sc).setPosition(o[0] || 0, o[1] || 0, o[2] || 0); }
+    sub.forEach(l => out.push(l.map(v => v.applyMatrix4(M)))); subT.forEach(t => { t.pos.applyMatrix4(M); texts.push(t); });
+  }
+}
+function curveColors(mid, U){
+  const map = new Map();
+  for (const id of U.ids(WebIFC.IFCSTYLEDITEM)){
+    const si = lineOf(mid, id); const item = si?.Item?.value; if (item == null) continue;
+    for (const st of (si.Styles || [])){
+      const s1 = lineOf(mid, st); if (!s1) continue;
+      for (const r2 of (s1.Styles || [st])){ const s2 = lineOf(mid, r2); const col = s2 && lineOf(mid, s2.CurveColour); if (col && col.Red != null) map.set(item, new THREE.Color(+val(col.Red), +val(col.Green), +val(col.Blue))); }
+    }
+  }
+  return map;
+}
+function linesObject(polys, mat){
+  const segs = []; polys.forEach(pl => { for (let i = 0; i < pl.length - 1; i++) segs.push(pl[i], pl[i + 1]); });
+  if (!segs.length) return null;
+  const ls = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs), mat); ls.renderOrder = 6;
+  if (mat.isLineDashedMaterial) ls.computeLineDistances();
+  return { ls, minZ: Math.min(...segs.map(v => v.z)) };
+}
+function build2D(m, coord){
+  const mid = m.modelID, U = unitInfo(mid); angK = U.ang;
+  const root = new THREE.Group(); root.name = 'Contenido 2D'; root.matrixAutoUpdate = false;
+  root.matrix.copy(coord).multiply(NORM_IFC).multiply(new THREE.Matrix4().makeScale(U.len, U.len, U.len));
+  const d = { root, grids: [], annos: [], docs: [], len: U.len, showAnnos: true };
+  const colors = curveColors(mid, U);
+  // ejes (IfcGrid)
+  for (const gid of U.ids(WebIFC.IFCGRID)){
+    const g = lineOf(mid, gid); if (!g) continue;
+    const M = placementMatrix(mid, g.ObjectPlacement), obj = new THREE.Group(), polys = [], tags = [];
+    for (const key of ['UAxes', 'VAxes', 'WAxes']) for (const ar of (g[key] || [])){
+      const ax = lineOf(mid, ar); if (!ax) continue; const pl = [];
+      curvePolys(mid, ax.AxisCurve, pl, []);
+      const tag = decodeIfcStr(String(val(ax.AxisTag) ?? '')); tags.push(tag);
+      pl.forEach(line => { const pts = line.map(v => v.clone().applyMatrix4(M)); if (pts.length < 2) return; polys.push(pts);
+        const off = 1.4 / U.len;
+        [[pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]].forEach(([a, b]) => {
+          const el = document.createElement('div'); el.className = 'gridbub'; el.textContent = tag;
+          const o = new CSS2DObject(el); o.position.copy(a.clone().add(a.clone().sub(b).setLength(off))); obj.add(o); }); });
+    }
+    const lo = linesObject(polys, gridMat); if (!lo) continue;
+    obj.add(lo.ls); obj.userData.baseZ = lo.minZ; root.add(obj);
+    d.grids.push({ id: gid, name: decodeIfcStr(val(g.Name) || '') || 'Ejes', axes: tags.length, tags: tags.join(', '), obj });
+  }
+  // anotaciones (IfcAnnotation)
+  for (const aid of U.ids(WebIFC.IFCANNOTATION)){
+    const a = lineOf(mid, aid); if (!a) continue;
+    const M = placementMatrix(mid, a.ObjectPlacement), obj = new THREE.Group(), byCol = new Map(), texts = [];
+    for (const rr of (lineOf(mid, a.Representation)?.Representations || [])){
+      const rep = lineOf(mid, rr); for (const it of (rep?.Items || [])){
+        const pl = []; curvePolys(mid, it, pl, texts); if (!pl.length) continue;
+        const col = colors.get(it.value) || null, k = col ? col.getHexString() : 'def';
+        if (!byCol.has(k)) byCol.set(k, { col, polys: [] }); byCol.get(k).polys.push(...pl.map(l => l.map(v => v.applyMatrix4(M))));
+      }
+    }
+    let minZ = Infinity, nl = 0;
+    for (const { col, polys } of byCol.values()){ const lo = linesObject(polys, annoMat(col)); if (lo){ obj.add(lo.ls); minZ = Math.min(minZ, lo.minZ); nl += polys.length; } }
+    texts.forEach(t => { const el = document.createElement('div'); el.className = 'annotext'; el.textContent = t.text; const o = new CSS2DObject(el); o.position.copy(t.pos.applyMatrix4(M)); obj.add(o); minZ = Math.min(minZ, o.position.z); });
+    if (!obj.children.length) continue;
+    obj.userData.baseZ = isFinite(minZ) ? minZ : 0; root.add(obj);
+    d.annos.push({ id: aid, name: decodeIfcStr(val(a.Name) || ''), desc: decodeIfcStr(val(a.Description) || val(a.ObjectType) || ''), lines: nl, texts: texts.length, obj, off: false });
+  }
+  // documentos vinculados
+  const docs = new Map();
+  const docEntry = dl => {
+    if (docs.has(dl.expressID)) return docs.get(dl.expressID);
+    const T = typeName(dl), info = T === 'IFCDOCUMENTINFORMATION' ? dl : lineOf(mid, dl.ReferencedDocument);
+    const e = { id: dl.expressID, name: decodeIfcStr(val(dl.Name) || val(info?.Name) || ''), code: decodeIfcStr(val(dl.Identification) || val(dl.ItemReference) || val(info?.Identification) || val(info?.DocumentId) || ''),
+      loc: val(dl.Location) || val(info?.Location) || '', desc: decodeIfcStr(val(dl.Description) || val(info?.Description) || ''), rev: val(info?.Revision) || '', related: [] };
+    docs.set(dl.expressID, e); return e;
+  };
+  for (const rid of U.ids(WebIFC.IFCRELASSOCIATESDOCUMENT)){ const r = lineOf(mid, rid), dl = lineOf(mid, r?.RelatingDocument); if (!dl) continue; const e = docEntry(dl); (r.RelatedObjects || []).forEach(o => { if (m.elements.has(o.value)) e.related.push(o.value); }); }
+  for (const t of [WebIFC.IFCDOCUMENTREFERENCE, WebIFC.IFCDOCUMENTINFORMATION]) for (const id of U.ids(t)){ const dl = lineOf(mid, id); if (dl && ![...docs.values()].some(x => x.id === id)) { const T = typeName(dl); if (T === 'IFCDOCUMENTINFORMATION' && [...docs.values()].length) continue; docEntry(dl); } }
+  d.docs = [...docs.values()];
+  if (d.grids.length || d.annos.length) m.group.add(root);
+  return d;
+}
+function place2D(cutY){
+  for (const m of models){ const d = m.d2; if (!d) continue;
+    m.group.updateMatrixWorld(true); const inv = d.root.matrixWorld.clone().invert();
+    const zCut = cutY == null ? null : new THREE.Vector3(0, cutY - 0.05, 0).applyMatrix4(inv).z;
+    [...d.grids.map(g => g.obj), ...d.annos.map(a => a.obj)].forEach(o => { o.position.z = zCut == null ? 0 : zCut - o.userData.baseZ; });
+  }
+}
+function render2DSection(){
+  let h = '<div class="ph2">LÁMINAS: CONTENIDO 2D DEL IFC</div>';
+  for (const m of models){
+    const d = m.d2;
+    if (models.length > 1) h += `<div style="padding:6px 14px 2px;font-weight:700">${esc(m.name)}</div>`;
+    if (!d || (!d.grids.length && !d.annos.length && !d.docs.length)){ h += '<div class="empty" style="padding:4px 14px 10px">Este IFC no trae ejes, anotaciones ni documentos vinculados. Revit y ArchiCAD no exportan las láminas dentro del IFC.</div>'; continue; }
+    d.grids.forEach((g, i) => h += `<div class="vrow"><input type="checkbox" class="chk" data-g2="${m.uid}:${i}" ${g.obj.visible ? 'checked' : ''} title="Mostrar u ocultar"><div style="flex:1" data-g2fit="${m.uid}:${i}"><b>Ejes</b> · ${esc(g.name)}<div class="sb">${g.axes} ejes: ${esc(g.tags)}</div></div></div>`);
+    if (d.annos.length){
+      h += `<div class="vrow"><input type="checkbox" class="chk" data-a2all="${m.uid}" ${d.showAnnos ? 'checked' : ''} title="Mostrar u ocultar todas"><div style="flex:1"><b>Anotaciones</b> (${d.annos.length})</div></div>`;
+      d.annos.forEach((a, i) => h += `<div class="vrow" data-a2="${m.uid}:${i}" style="padding-left:40px"><div style="flex:1;min-width:0"><div>${esc(a.name || 'Anotación')}</div><div class="sb">${esc(a.desc || '')}${a.desc ? ' · ' : ''}${a.lines} ${a.lines === 1 ? 'línea' : 'líneas'}${a.texts ? ' · ' + a.texts + (a.texts === 1 ? ' texto' : ' textos') : ''}</div></div><button class="icon-btn" data-a2vis="${m.uid}:${i}" title="Mostrar u ocultar">${a.off ? ICON.eyeOff : ICON.eye}</button></div>`);
+    }
+    if (d.docs.length){
+      h += `<div style="padding:8px 14px 2px;font-weight:700">Documentos vinculados (${d.docs.length})</div>`;
+      d.docs.forEach(doc => { const url = /^https?:\/\//i.test(doc.loc) ? doc.loc : '';
+        h += `<div class="vrow" style="cursor:default"><div style="flex:1;min-width:0"><div><b>${esc(doc.code)}</b> ${esc(doc.name)}${doc.rev ? ' · Rev. ' + esc(doc.rev) : ''}</div><div class="sb">${esc(doc.desc)}${doc.related.length ? (doc.desc ? ' · ' : '') + doc.related.length + ' elementos asociados' : ''}</div>
+          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Abrir documento</a>` : doc.loc ? `<div class="sb">Ubicación: ${esc(doc.loc)}</div>` : ''}</div>${doc.related.length ? `<button class="btn" data-docel="${m.uid}:${doc.id}">Ver elementos</button>` : ''}</div>`; });
+    }
+  }
+  return h;
+}
+function bind2DSection(c){
+  const get = k => { const [uid, i] = k.split(':').map(Number); return [models.find(x => x.uid === uid), i]; };
+  const syncAnnos = d => d.annos.forEach(a => a.obj.visible = d.showAnnos && !a.off);
+  c.querySelectorAll('[data-g2]').forEach(cb => cb.onchange = () => { const [m, i] = get(cb.dataset.g2); m.d2.grids[i].obj.visible = cb.checked; });
+  c.querySelectorAll('[data-g2fit]').forEach(el => { el.style.cursor = 'pointer'; el.onclick = () => { const [m, i] = get(el.dataset.g2fit); fitBox(new THREE.Box3().setFromObject(m.d2.grids[i].obj), 'top'); }; });
+  c.querySelectorAll('[data-a2all]').forEach(cb => cb.onchange = () => { const m = models.find(x => x.uid === +cb.dataset.a2all); m.d2.showAnnos = cb.checked; syncAnnos(m.d2); });
+  c.querySelectorAll('[data-a2vis]').forEach(b => b.onclick = e => { e.stopPropagation(); const [m, i] = get(b.dataset.a2vis); const a = m.d2.annos[i]; a.off = !a.off; syncAnnos(m.d2); b.innerHTML = a.off ? ICON.eyeOff : ICON.eye; });
+  c.querySelectorAll('[data-a2]').forEach(el => el.onclick = () => { const [m, i] = get(el.dataset.a2); const a = m.d2.annos[i]; a.off = false; syncAnnos(m.d2); const b = new THREE.Box3().setFromObject(a.obj); if (!b.isEmpty()) fitBox(b, 'top'); renderSheetsPanel(); });
+  c.querySelectorAll('[data-docel]').forEach(b => b.onclick = () => { const [uid, did] = b.dataset.docel.split(':').map(Number); const m = models.find(x => x.uid === uid); const doc = m.d2.docs.find(x => x.id === did);
+    isolated = new Set(doc.related.map(id => keyOf(m, id))); refreshVisibility(); fitBox(visibleBox()); toast(`${doc.related.length} elementos asociados aislados · "Mostrar todo" para volver`); });
+}
+
 /* ---------- planos y vistas ---------- */
 let sheetTab = '2d', planMode = false, activeLevel = null;
 let views = store.get('ifcv-views', []);
@@ -1273,13 +1464,13 @@ function openPlan(m, st){
   m.storeys.forEach(s2 => { const f2 = storeyFloor(m, s2); if (f2 != null && f2 > floor + 0.5) storeyOff.add(m.uid + ':' + s2.id); });
   Object.assign(secState, { on: true, axis: 'y', flip: false, abs: floor + 1.2 }); $('#secOn').checked = true; $('#secAxis').value = 'y';
   setPlanMode(true, decodeIfcStr(st.name));
-  refreshVisibility(); updateSection();
+  refreshVisibility(); updateSection(); place2D(secState.abs);
   camera.fov = 12; camera.updateProjectionMatrix();
   const b = storeyBox(m, st); fitBox(b.isEmpty() ? visibleBox() : b, 'top');
   if (tab === 'sheets') renderSheetsPanel();
 }
 function exitPlan(refit = true){
-  setPlanMode(false); camera.fov = 50; camera.updateProjectionMatrix();
+  setPlanMode(false); camera.fov = 50; camera.updateProjectionMatrix(); place2D(null);
   secState.on = false; secState.abs = null; $('#secOn').checked = false; storeyOff.clear(); refreshVisibility(); updateSection();
   if (refit) fitBox(visibleBox(), 'iso');
   if (tab === 'sheets') renderSheetsPanel();
@@ -1291,6 +1482,8 @@ function renderSheetsPanel(){
   const plan = $('#planName').textContent;
   if (!models.length) h += '<div class="boxempty">' + EMPTY_BOX + 'Carga un modelo para ver sus planos y vistas.</div>';
   else if (sheetTab === '2d'){
+    h += render2DSection();
+    h += '<div class="ph2">PLANTAS POR NIVEL</div>';
     let n = 0;
     for (const m of models){
       if (models.length > 1) h += `<div style="padding:10px 14px 4px;font-weight:700;color:var(--muted)">${esc(m.name)}</div>`;
@@ -1306,6 +1499,7 @@ function renderSheetsPanel(){
   h += `</div>${sheetTab === '3d' && models.length ? '<div class="foot"><button class="bigbtn" id="vSave">Guardar vista actual</button></div>' : ''}`;
   c.innerHTML = h;
   c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sheetTab = b.dataset.st; renderSheetsPanel(); });
+  bind2DSection(c);
   c.querySelectorAll('[data-plan]').forEach(el => el.onclick = () => { const [uid, sid] = el.dataset.plan.split(':').map(Number); const m = models.find(x => x.uid === uid); const st = m?.storeys.find(x => x.id === sid); if (st) openPlan(m, st); });
   const d = c.querySelector('[data-v3]'); if (d) d.onclick = () => { hideMarkupView(); if (planMode) exitPlan(false); hidden.clear(); isolated = null; storeyOff.clear(); phaseFilter = null; activeLevel = null; secState.on = false; secState.abs = null; $('#secOn').checked = false; refreshVisibility(); updateSection(); fitBox(visibleBox(), 'iso'); };
   c.querySelectorAll('.item[data-vid]').forEach(el => el.onclick = ev => { if (ev.target.closest('[data-vdel]')) return; hideMarkupView(); applyView(views.find(v => v.id === el.dataset.vid)); });
